@@ -180,7 +180,7 @@ def append_rows_to_sheet(ws, date_display_str, lottery_label, settlements, green
                     if val < 0:
                         cell.font = red_bold_font
 
-def update_daily_report(raw_date=None):
+def update_daily_report(raw_date=None, auto_push=True, auto_sync=True):
     target_date_iso = parse_input_date(raw_date)
     dt_obj = datetime.strptime(target_date_iso, "%Y-%m-%d")
     target_date_display = dt_obj.strftime("%d/%m/%Y")
@@ -305,10 +305,10 @@ def update_daily_report(raw_date=None):
     sang_net_khr = sang_summ.get('winLoseAmountKhr', 0)
     print(f"  ✅ លេខសាង (SuperSenior): Sales={sang_b_khr:,} ៛ | Net={sang_net_khr:,} ៛")
 
-    # Filter out excluded users (e.g. KR family tree)
-    EXCLUDED_PREFIXES = ['KR']
+    # Filter out excluded users (e.g. KR family tree before resumption on 2026-11-18)
+    EXCLUDED_PREFIXES = ['KR'] if target_date_iso < '2026-11-18' else []
     def is_excluded_user(u):
-        if not u:
+        if not u or not EXCLUDED_PREFIXES:
             return False
         return str(u).strip().upper().startswith(tuple(EXCLUDED_PREFIXES))
 
@@ -398,17 +398,19 @@ def update_daily_report(raw_date=None):
     # If active JSON contains only previous month dates, archive it and start fresh for new month
     existing_dates = main_json.get('dates_available', [])
     if existing_dates:
-        prev_month_num = existing_dates[0].split('/')[1] if len(existing_dates[0].split('/')) == 3 else None
-        if prev_month_num and prev_month_num != target_month_num:
+        first_parts = existing_dates[0].split('/')
+        prev_month_num = first_parts[1] if len(first_parts) == 3 else None
+        prev_year_str = first_parts[2] if len(first_parts) == 3 else target_year_str
+        if prev_month_num and (prev_month_num != target_month_num or prev_year_str != target_year_str):
             os.makedirs('archive', exist_ok=True)
             prev_m_en = MONTH_MAP.get(prev_month_num, ('month', '', ''))[0]
-            archive_json_path = f'archive/total_summary_report_{prev_m_en}_{target_year_str}.json'
+            archive_json_path = f'archive/total_summary_report_{prev_m_en}_{prev_year_str}.json'
             with open(archive_json_path, 'w', encoding='utf-8') as af:
                 json.dump(main_json, af, ensure_ascii=False, separators=(',', ':'))
-            root_archive_path = f'total_summary_report_{prev_m_en}_{target_year_str}.json'
+            root_archive_path = f'total_summary_report_{prev_m_en}_{prev_year_str}.json'
             with open(root_archive_path, 'w', encoding='utf-8') as raf:
                 json.dump(main_json, raf, ensure_ascii=False, separators=(',', ':'))
-            print(f"📦 Archived previous month ({prev_m_en}) dataset to {archive_json_path} and {root_archive_path}")
+            print(f"📦 Archived previous month ({prev_m_en} {prev_year_str}) dataset to {archive_json_path} and {root_archive_path}")
             # Filter reports_obj for current month
             reports_obj = {k: v for k, v in reports_obj.items() if k.endswith(f"/{target_month_num}/{target_year_str}")}
 
@@ -802,22 +804,24 @@ def update_daily_report(raw_date=None):
         print(f"Note: Monthly excel update skipped: {e}")
 
     # 6. Auto-sync to Google Drive folder
-    try:
-        import subprocess
-        subprocess.run([sys.executable, "prepare_google_drive_folder.py"], check=True)
-        print("☁️ Auto-synced all new reports to Google_Drive_P99L folder successfully!")
-    except Exception as e:
-        print(f"⚠️ Google Drive sync skipped: {e}")
+    if auto_sync:
+        try:
+            import subprocess
+            subprocess.run([sys.executable, "prepare_google_drive_folder.py"], check=True)
+            print("☁️ Auto-synced all new reports to Google_Drive_P99L folder successfully!")
+        except Exception as e:
+            print(f"⚠️ Google Drive sync skipped: {e}")
 
     # 7. Auto-push to GitHub Pages for 24/7 Permanent Web Portal
-    try:
-        import subprocess
-        subprocess.run(["git", "add", "index.html", "styles.css", "app.js", "total_summary_report.json", "total_summary_report_october_2026.json", "total_summary_report_september_2026.json"], check=False)
-        subprocess.run(["git", "commit", "-m", f"Auto-update reports for date {target_date_display}"], check=False)
-        subprocess.run(["git", "push", "origin", "main"], check=False)
-        print("🚀 Auto-pushed latest data to GitHub Pages (Live 24/7 Web Portal) successfully!")
-    except Exception as e:
-        print(f"⚠️ GitHub Pages auto-push skipped: {e}")
+    if auto_push:
+        try:
+            import subprocess
+            subprocess.run(["git", "add", "index.html", "styles.css", "app.js", "total_summary_report.json", "total_summary_report_november_2026.json", "total_summary_report_october_2026.json", "total_summary_report_september_2026.json"], check=False)
+            subprocess.run(["git", "commit", "-m", f"Auto-update reports for date {target_date_display}"], check=False)
+            subprocess.run(["git", "push", "origin", "main"], check=False)
+            print("🚀 Auto-pushed latest data to GitHub Pages (Live 24/7 Web Portal) successfully!")
+        except Exception as e:
+            print(f"⚠️ GitHub Pages auto-push skipped: {e}")
 
 if __name__ == "__main__":
     target = sys.argv[1] if len(sys.argv) > 1 else None

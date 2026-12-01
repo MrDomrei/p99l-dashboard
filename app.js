@@ -194,7 +194,7 @@ function showSection(sec, event) {
     const datesArr = rawData?.dates_available || [];
     const dateRangeStr = datesArr.length > 0 
         ? `${datesArr[datesArr.length - 1]} ដល់ ${datesArr[0]}` 
-        : `01 ដល់ 05/09/2026`;
+        : `មិនទាន់មានទិន្នន័យ (រង់ចាំទិន្នន័យខែ ${mInfo.mKh} ${mInfo.yStr})`;
 
     if (sec === 'dash') {
         document.getElementById('dash-section').style.display = 'block';
@@ -232,11 +232,23 @@ function showSection(sec, event) {
 }
 
 const MONTH_REGISTRY = {
+    '12-2026': {
+        key: '12-2026',
+        label: '📅 ខែធ្នូ 2026 (December 2026)',
+        shortLabel: '📅 ធ្នូ 12/26',
+        file: 'total_summary_report.json',
+        mKh: 'ធ្នូ',
+        mEn: 'december',
+        mUpper: 'DECEMBER',
+        yStr: '2026',
+        masterExcel: 'p99l_master_database_december_2026.xlsx',
+        monthlyMatrixExcel: 'monthly_net_summary_december_2026.xlsx'
+    },
     '11-2026': {
         key: '11-2026',
         label: '📅 ខែវិច្ឆិកា 2026 (November 2026)',
         shortLabel: '📅 វិច្ឆិកា 11/26',
-        file: 'total_summary_report.json',
+        file: 'total_summary_report_november_2026.json',
         mKh: 'វិច្ឆិកា',
         mEn: 'november',
         mUpper: 'NOVEMBER',
@@ -270,7 +282,7 @@ const MONTH_REGISTRY = {
     }
 };
 
-let activeMonthKey = '11-2026';
+let activeMonthKey = '12-2026';
 
 async function switchMonth(monthKey) {
     if (!MONTH_REGISTRY[monthKey]) return;
@@ -338,7 +350,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
         checkAuthStatus();
 
-        // Check URL parameters for month (e.g. ?month=11-2026, ?month=10-2026, ?month=09-2026)
+        // Check URL parameters for month (e.g. ?month=12-2026, ?month=11-2026, ?month=10-2026, ?month=09-2026)
         const urlParams = new URLSearchParams(window.location.search);
         const paramMonth = urlParams.get('month') || '';
         if (paramMonth.includes('09') || paramMonth.toLowerCase().includes('sep')) {
@@ -347,8 +359,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             activeMonthKey = '10-2026';
         } else if (paramMonth.includes('11') || paramMonth.toLowerCase().includes('nov')) {
             activeMonthKey = '11-2026';
+        } else if (paramMonth.includes('12') || paramMonth.toLowerCase().includes('dec')) {
+            activeMonthKey = '12-2026';
         } else {
-            activeMonthKey = '11-2026';
+            activeMonthKey = '12-2026';
         }
 
         const fileToFetch = MONTH_REGISTRY[activeMonthKey]?.file || 'total_summary_report.json';
@@ -529,13 +543,13 @@ function selectSuperSenior(ssVal, updateInputText = true) {
 }
 
 function initDateSelector() {
-    const datesArr = rawData.dates_available || [];
+    const datesArr = (rawData.dates_available || []).slice();
     const dateDropdown = document.getElementById('date-dropdown');
 
     dateDropdown.innerHTML = '';
 
-    if (datesArr.length === 0) {
-        datesArr.push(rawData.date || '25/08/2026');
+    if (datesArr.length === 0 && rawData.date) {
+        datesArr.push(rawData.date);
     }
 
     const optMonthly = document.createElement('option');
@@ -1566,7 +1580,7 @@ function nextPage() {
 
 function getActiveMonthInfo() {
     const datesArr = rawData?.dates_available || [];
-    let mNum = '09';
+    let mNum = '12';
     let yStr = '2026';
     if (datesArr.length > 0) {
         const parts = datesArr[0].split('/');
@@ -1574,6 +1588,14 @@ function getActiveMonthInfo() {
             mNum = parts[1];
             yStr = parts[2];
         }
+    } else if (rawData?.month && rawData.month.includes('-')) {
+        const parts = rawData.month.split('-');
+        mNum = parts[0];
+        yStr = parts[1];
+    } else if (activeMonthKey && activeMonthKey.includes('-')) {
+        const parts = activeMonthKey.split('-');
+        mNum = parts[0];
+        yStr = parts[1];
     }
     const monthNames = {
         '01': { en: 'january', kh: 'មករា', upper: 'JANUARY' },
