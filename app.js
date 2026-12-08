@@ -3004,7 +3004,8 @@ function renderSangReportView() {
 // =========================================================================
 let customFromDate = '';
 let customToDate = '';
-let customSelectedSuperSeniors = new Set(); // Empty Set = ALL SuperSeniors
+let customSelectedSuperSeniors = new Set(); // Applied selection (Empty Set = ALL SuperSeniors)
+let customPendingSuperSeniors = new Set();  // Staged selection before clicking Search
 let customReportCurrency = 'KHR';
 
 function initCustomReportFilters() {
@@ -3040,11 +3041,15 @@ function initCustomReportFilters() {
     }
 
     customSelectedSuperSeniors = new Set();
+    customPendingSuperSeniors = new Set();
     const searchInput = document.getElementById('custom-ss-search');
+    const searchClear = document.getElementById('custom-ss-search-clear');
     if (searchInput) searchInput.value = '';
+    if (searchClear) searchClear.style.display = 'none';
     updateCustomSsTriggerUI();
     renderCustomSsOptions('');
     renderCustomSelectedChips();
+    updateCustomSearchButtonState();
 }
 
 function onCustomDateRangeChange(changedSide) {
@@ -3054,21 +3059,21 @@ function onCustomDateRangeChange(changedSide) {
     const toSel = document.getElementById('custom-to-date');
     if (!fromSel || !toSel) return;
 
-    customFromDate = fromSel.value;
-    customToDate = toSel.value;
+    let fVal = fromSel.value;
+    let tVal = toSel.value;
 
-    const fromIdx = chronoDates.indexOf(customFromDate);
-    const toIdx = chronoDates.indexOf(customToDate);
+    const fromIdx = chronoDates.indexOf(fVal);
+    const toIdx = chronoDates.indexOf(tVal);
     if (fromIdx > toIdx && fromIdx >= 0 && toIdx >= 0) {
         if (changedSide === 'from') {
-            customToDate = customFromDate;
-            toSel.value = customToDate;
+            tVal = fVal;
+            toSel.value = tVal;
         } else {
-            customFromDate = customToDate;
-            fromSel.value = customFromDate;
+            fVal = tVal;
+            fromSel.value = fVal;
         }
     }
-    renderCustomReportView();
+    updateCustomSearchButtonState();
 }
 
 function applyCustomDatePreset(preset) {
@@ -3096,7 +3101,7 @@ function applyCustomDatePreset(preset) {
 
     if (fromSel) fromSel.value = customFromDate;
     if (toSel) toSel.value = customToDate;
-    renderCustomReportView();
+    applyCustomReportSearch();
 }
 
 function setCustomReportCurrency(curr) {
@@ -3121,17 +3126,34 @@ function toggleCustomSsDropdown() {
     }
 }
 
+function onCustomSsSearchInput(val) {
+    const clearBtn = document.getElementById('custom-ss-search-clear');
+    if (clearBtn) clearBtn.style.display = val ? 'inline-flex' : 'none';
+    renderCustomSsOptions(val);
+}
+
+function clearCustomSsSearchInput() {
+    const searchInput = document.getElementById('custom-ss-search');
+    const clearBtn = document.getElementById('custom-ss-search-clear');
+    if (searchInput) {
+        searchInput.value = '';
+        searchInput.focus();
+    }
+    if (clearBtn) clearBtn.style.display = 'none';
+    renderCustomSsOptions('');
+}
+
 function renderCustomSsOptions(query = '') {
     const container = document.getElementById('custom-ss-options');
     if (!container) return;
 
     const q = (query || '').toLowerCase().trim();
-    const isAll = customSelectedSuperSeniors.size === 0;
+    const isAll = customPendingSuperSeniors.size === 0;
     let html = '';
 
     if (!q || 'all'.includes(q) || 'ទាំងអស់'.includes(q)) {
-        html += `<label class="ss-ms-item ${isAll ? 'selected' : ''}" onclick="selectAllCustomSs()">
-            <input type="checkbox" ${isAll ? 'checked' : ''} onclick="event.stopPropagation(); selectAllCustomSs();">
+        html += `<label class="ss-ms-item ${isAll ? 'selected' : ''}" onclick="selectAllCustomSs(); event.preventDefault();">
+            <input type="checkbox" ${isAll ? 'checked' : ''} tabindex="-1">
             <span class="ss-opt-code">👑 ALL</span>
             <span class="ss-opt-nick">SuperSenior ទាំងអស់</span>
         </label>`;
@@ -3148,7 +3170,7 @@ function renderCustomSsOptions(query = '') {
         html += `<div class="ss-combo-empty">មិនមាន SuperSenior "${query}" ឡើយ</div>`;
     } else {
         filtered.forEach(item => {
-            const checked = customSelectedSuperSeniors.has(item.username);
+            const checked = customPendingSuperSeniors.has(item.username);
             const safeU = item.username.replace(/'/g, "\\'");
             html += `<label class="ss-ms-item ${checked ? 'selected' : ''}" onclick="toggleCustomSsItem('${safeU}'); event.preventDefault();">
                 <input type="checkbox" ${checked ? 'checked' : ''} tabindex="-1">
@@ -3162,25 +3184,25 @@ function renderCustomSsOptions(query = '') {
 }
 
 function toggleCustomSsItem(username) {
-    if (customSelectedSuperSeniors.has(username)) {
-        customSelectedSuperSeniors.delete(username);
+    if (customPendingSuperSeniors.has(username)) {
+        customPendingSuperSeniors.delete(username);
     } else {
-        customSelectedSuperSeniors.add(username);
+        customPendingSuperSeniors.add(username);
     }
     const searchInput = document.getElementById('custom-ss-search');
     renderCustomSsOptions(searchInput ? searchInput.value : '');
     updateCustomSsTriggerUI();
     renderCustomSelectedChips();
-    renderCustomReportView();
+    updateCustomSearchButtonState();
 }
 
 function selectAllCustomSs() {
-    customSelectedSuperSeniors.clear();
+    customPendingSuperSeniors.clear();
     const searchInput = document.getElementById('custom-ss-search');
     renderCustomSsOptions(searchInput ? searchInput.value : '');
     updateCustomSsTriggerUI();
     renderCustomSelectedChips();
-    renderCustomReportView();
+    updateCustomSearchButtonState();
 }
 
 function clearCustomSsSelection() {
@@ -3188,11 +3210,60 @@ function clearCustomSsSelection() {
 }
 
 function removeCustomSsChip(username) {
+    customPendingSuperSeniors.delete(username);
     customSelectedSuperSeniors.delete(username);
     const searchInput = document.getElementById('custom-ss-search');
     renderCustomSsOptions(searchInput ? searchInput.value : '');
     updateCustomSsTriggerUI();
     renderCustomSelectedChips();
+    updateCustomSearchButtonState();
+    renderCustomReportView();
+}
+
+function isCustomFilterDirty() {
+    const fromSel = document.getElementById('custom-from-date');
+    const toSel = document.getElementById('custom-to-date');
+    if (fromSel && fromSel.value && fromSel.value !== customFromDate) return true;
+    if (toSel && toSel.value && toSel.value !== customToDate) return true;
+    if (customPendingSuperSeniors.size !== customSelectedSuperSeniors.size) return true;
+    for (const u of customPendingSuperSeniors) {
+        if (!customSelectedSuperSeniors.has(u)) return true;
+    }
+    return false;
+}
+
+function updateCustomSearchButtonState() {
+    const mainBtn = document.getElementById('btn-custom-search');
+    const panelBtn = document.getElementById('custom-ss-panel-search-btn');
+    const count = customPendingSuperSeniors.size;
+    const dirty = isCustomFilterDirty();
+
+    const suffix = count === 0 ? ' (ALL)' : ` (${count} SuperSenior)`;
+    if (panelBtn) {
+        panelBtn.innerHTML = `<i class="fa-solid fa-magnifying-glass"></i> ស្វែងរក (Search)${suffix}`;
+    }
+    if (mainBtn) {
+        mainBtn.classList.toggle('has-pending', dirty);
+        mainBtn.innerHTML = dirty
+            ? `<i class="fa-solid fa-magnifying-glass"></i> ស្វែងរក${suffix}`
+            : `<i class="fa-solid fa-magnifying-glass"></i> ស្វែងរក (Search)`;
+    }
+}
+
+function applyCustomReportSearch() {
+    const fromSel = document.getElementById('custom-from-date');
+    const toSel = document.getElementById('custom-to-date');
+    if (fromSel && fromSel.value) customFromDate = fromSel.value;
+    if (toSel && toSel.value) customToDate = toSel.value;
+
+    customSelectedSuperSeniors = new Set(customPendingSuperSeniors);
+
+    const panel = document.getElementById('custom-ss-panel');
+    if (panel) panel.classList.remove('open');
+
+    updateCustomSsTriggerUI();
+    renderCustomSelectedChips();
+    updateCustomSearchButtonState();
     renderCustomReportView();
 }
 
@@ -3200,11 +3271,11 @@ function updateCustomSsTriggerUI() {
     const labelEl = document.getElementById('custom-ss-trigger-label');
     if (!labelEl) return;
 
-    const count = customSelectedSuperSeniors.size;
+    const count = customPendingSuperSeniors.size;
     if (count === 0) {
         labelEl.innerText = '👑 SuperSenior ទាំងអស់ (ALL)';
     } else if (count === 1) {
-        const u = Array.from(customSelectedSuperSeniors)[0];
+        const u = Array.from(customPendingSuperSeniors)[0];
         const found = superSeniorList.find(s => s.username === u);
         labelEl.innerText = found ? `👑 ${found.username} (${found.nickname})` : `👑 ${u}`;
     } else {
@@ -3216,13 +3287,13 @@ function renderCustomSelectedChips() {
     const chipsEl = document.getElementById('custom-selected-chips');
     if (!chipsEl) return;
 
-    if (customSelectedSuperSeniors.size === 0) {
-        chipsEl.innerHTML = `<span class="custom-chip-all"><i class="fa-solid fa-crown"></i> កំពុងបង្ហាញ៖ SuperSenior ទាំងអស់ (ALL)</span>`;
+    if (customPendingSuperSeniors.size === 0) {
+        chipsEl.innerHTML = `<span class="custom-chip-all"><i class="fa-solid fa-crown"></i> កំពុងជ្រើស៖ SuperSenior ទាំងអស់ (ALL)</span>`;
         return;
     }
 
     let html = '';
-    Array.from(customSelectedSuperSeniors).sort().forEach(u => {
+    Array.from(customPendingSuperSeniors).sort().forEach(u => {
         const found = superSeniorList.find(s => s.username === u);
         const label = found ? `${u} (${found.nickname})` : u;
         const safeU = u.replace(/'/g, "\\'");
@@ -3231,7 +3302,7 @@ function renderCustomSelectedChips() {
             <button type="button" onclick="removeCustomSsChip('${safeU}')" title="ដកចេញ">&times;</button>
         </span>`;
     });
-    html += `<button type="button" class="custom-chip-reset" onclick="selectAllCustomSs()">បង្ហាញទាំងអស់ (ALL)</button>`;
+    html += `<button type="button" class="custom-chip-reset" onclick="selectAllCustomSs(); applyCustomReportSearch();">បង្ហាញទាំងអស់ (ALL)</button>`;
     chipsEl.innerHTML = html;
 }
 

@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="styles.css?v=26">
+    <link rel="stylesheet" href="styles.css?v=27">
 </head>
 <body>
     <!-- Fullscreen Modern Mobile Loading Overlay -->
@@ -516,7 +516,8 @@
                                     <div class="ss-multiselect-panel" id="custom-ss-panel">
                                         <div class="ss-ms-search-bar">
                                             <i class="fa-solid fa-magnifying-glass"></i>
-                                            <input type="text" id="custom-ss-search" placeholder="ស្វែងរកកូដ ឬឈ្មោះ SuperSenior..." oninput="renderCustomSsOptions(this.value)">
+                                            <input type="text" id="custom-ss-search" placeholder="ស្វែងរកកូដ ឬឈ្មោះ SuperSenior..." oninput="onCustomSsSearchInput(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault(); applyCustomReportSearch();}">
+                                            <button type="button" class="ss-ms-search-clear" id="custom-ss-search-clear" onclick="clearCustomSsSearchInput()" title="សម្អាតពាក្យស្វែងរក" style="display: none;">&times;</button>
                                         </div>
                                         <div class="ss-ms-actions">
                                             <button type="button" class="ss-ms-btn ss-ms-btn-all" onclick="selectAllCustomSs()">
@@ -527,9 +528,19 @@
                                             </button>
                                         </div>
                                         <div class="ss-ms-options" id="custom-ss-options"></div>
+                                        <div class="ss-ms-footer">
+                                            <button type="button" class="ss-ms-apply-btn" id="custom-ss-panel-search-btn" onclick="applyCustomReportSearch()">
+                                                <i class="fa-solid fa-magnifying-glass"></i> ស្វែងរក (Search)
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
+
+                            <!-- Main Search Apply Button -->
+                            <button type="button" class="btn-custom-search" id="btn-custom-search" onclick="applyCustomReportSearch()">
+                                <i class="fa-solid fa-magnifying-glass"></i> ស្វែងរក (Search)
+                            </button>
                         </div>
 
                         <!-- Currency Toggle -->
@@ -1087,6 +1098,6 @@
         </a>
     </nav>
 
-    <script src="app.js?v=26"></script>
+    <script src="app.js?v=27"></script>
 </body>
 </html>

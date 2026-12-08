@@ -2873,3 +2873,90 @@ body {
     position: relative;
     z-index: 40;
 }
+
+/* Custom Report Search & Apply Buttons */
+.ss-ms-search-clear {
+    background: #e2e8f0;
+    border: none;
+    color: #475569;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    font-size: 0.95rem;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.ss-ms-search-clear:hover {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.ss-ms-footer {
+    padding: 8px 10px;
+    border-top: 1px solid #e2e8f0;
+    background: #f8fafc;
+}
+
+.ss-ms-apply-btn {
+    width: 100%;
+    padding: 9px 14px;
+    background: linear-gradient(135deg, #2e7d32, #16a34a);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Kantumruy Pro', 'Outfit', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 3px 10px rgba(22, 163, 74, 0.25);
+    transition: all 0.2s ease;
+}
+
+.ss-ms-apply-btn:hover {
+    background: linear-gradient(135deg, #1b5e20, #15803d);
+    transform: translateY(-1px);
+}
+
+.btn-custom-search {
+    padding: 9px 18px;
+    background: linear-gradient(135deg, #2e7d32, #16a34a);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Kantumruy Pro', 'Outfit', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(22, 163, 74, 0.28);
+    transition: all 0.2s ease;
+}
+
+.btn-custom-search:hover {
+    background: linear-gradient(135deg, #1b5e20, #15803d);
+    transform: translateY(-1px);
+}
+
+.btn-custom-search.has-pending {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22), 0 4px 14px rgba(37, 99, 235, 0.32);
+}
+
+@media (max-width: 768px) {
+    .btn-custom-search {
+        width: 100%;
+    }
+}
