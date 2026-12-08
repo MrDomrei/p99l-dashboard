@@ -563,22 +563,11 @@
                     </div>
                 </div>
 
-                <!-- Summary KPI Cards -->
-                <div class="dashboard-grid-4" style="margin-bottom: 1.25rem;">
-                    <div class="metric-card-modern card-theme-purple">
-                        <div class="card-header">
-                            <span>លុយលក់សរុប (Range Sales)</span>
-                            <div class="card-icon"><i class="fa-solid fa-money-bill-trend-up"></i></div>
-                        </div>
-                        <div class="card-value" id="custom-kpi-sales">0 ៛</div>
-                        <div class="card-footer">
-                            <span class="sub-badge-chip neutral" id="custom-kpi-days-badge"><i class="fa-solid fa-calendar-days"></i> 0 ថ្ងៃ</span>
-                        </div>
-                    </div>
-
+                <!-- Summary KPI Cards (3 Clean Cards - No Sang) -->
+                <div class="dashboard-grid-4" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 1.25rem;">
                     <div class="metric-card-modern card-theme-green">
                         <div class="card-header">
-                            <span>ស៊ីខាតឆ្នោតសរុប (System Net)</span>
+                            <span>ស៊ីខាតសរុប (Total Net Win/Loss)</span>
                             <div class="card-icon"><i class="fa-solid fa-scale-balanced"></i></div>
                         </div>
                         <div class="card-value" id="custom-kpi-net">0 ៛</div>
@@ -587,12 +576,12 @@
                         </div>
                     </div>
 
-                    <div class="metric-card-modern card-theme-rose">
+                    <div class="metric-card-modern card-theme-purple">
                         <div class="card-header">
-                            <span>ទូទាត់លេខសាង (Sang × -1)</span>
-                            <div class="card-icon"><i class="fa-solid fa-arrows-split-up-and-left"></i></div>
+                            <span>លុយលក់សរុប (Total Sales)</span>
+                            <div class="card-icon"><i class="fa-solid fa-money-bill-trend-up"></i></div>
                         </div>
-                        <div class="card-value" id="custom-kpi-sang">0 ៛</div>
+                        <div class="card-value" id="custom-kpi-sales">0 ៛</div>
                         <div class="card-footer">
                             <span class="subtext" id="custom-kpi-ss-count">SuperSenior ទាំងអស់ (ALL)</span>
                         </div>
@@ -600,12 +589,12 @@
 
                     <div class="metric-card-modern card-theme-amber">
                         <div class="card-header">
-                            <span>ប្រាក់ទូទាត់ចុងក្រោយ (Final Net)</span>
-                            <div class="card-icon"><i class="fa-solid fa-wallet"></i></div>
+                            <span>ចំនួនថ្ងៃសរុប (Total Days)</span>
+                            <div class="card-icon"><i class="fa-solid fa-calendar-days"></i></div>
                         </div>
-                        <div class="card-value" id="custom-kpi-final">0 ៛</div>
+                        <div class="card-value" id="custom-kpi-days-val" style="color: #0284c7;">0 ថ្ងៃ</div>
                         <div class="card-footer">
-                            <span class="subtext" id="custom-kpi-protest">តវ៉ា: 0 ៛</span>
+                            <span class="sub-badge-chip neutral" id="custom-kpi-days-badge"><i class="fa-solid fa-calendar-check"></i> -</span>
                         </div>
                     </div>
                 </div>
@@ -625,7 +614,6 @@
                             <tbody id="custom-lottery-tbody"></tbody>
                         </table>
                     </div>
-                    <div id="custom-sang-summary"></div>
                 </div>
 
                 <!-- Panel 2: Per-SuperSenior Breakdown for Selected Range -->
@@ -645,10 +633,8 @@
                                     <th class="text-left">SuperSenior</th>
                                     <th class="text-left">ឈ្មោះ (Nickname)</th>
                                     <th class="text-right">លុយលក់សរុប</th>
-                                    <th class="text-right">ស៊ីខាតឆ្នោត (System Net)</th>
+                                    <th class="text-right">ស៊ីខាតសរុប (System Net)</th>
                                     <th class="text-center">ភាគរយ (%)</th>
-                                    <th class="text-right">លេខសាង (× -1)</th>
-                                    <th class="text-right">ទូទាត់ចុងក្រោយ</th>
                                 </tr>
                             </thead>
                             <tbody id="custom-ss-tbody"></tbody>
@@ -673,8 +659,6 @@
                                     <th class="text-right">លុយលក់សរុប</th>
                                     <th class="text-right">ស៊ីខាតប្រចាំថ្ងៃ (ធៀបថ្ងៃមុន)</th>
                                     <th class="text-center">ភាគរយ (%)</th>
-                                    <th class="text-right">លេខសាង (× -1)</th>
-                                    <th class="text-right">ទូទាត់ចុងក្រោយ</th>
                                 </tr>
                             </thead>
                             <tbody id="custom-daily-tbody"></tbody>
@@ -1098,6 +1082,6 @@
         </a>
     </nav>
 
-    <script src="app.js?v=28"></script>
+    <script src="app.js?v=29"></script>
 </body>
 </html>

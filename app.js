@@ -3426,11 +3426,9 @@ function renderCustomReportView() {
 
     renderReportTable('custom-lottery-thead', 'custom-lottery-tbody', lotRows, 'ប្រភេទឆ្នោត', '9. TOTAL');
 
-    // Compute Total System Net (exact), Sang, Protest across rangeDates
+    // Compute Total System Net (exact) across rangeDates (No Sang)
     let rangeSysSales = 0;
     let rangeSysNet = 0;
-    let rangeSangWinLose = 0;
-    let rangeProtest = 0;
 
     // Also build Per-SuperSenior & Per-Day aggregations in the same pass
     const ssAggMap = new Map();
@@ -3439,9 +3437,8 @@ function renderCustomReportView() {
     rangeDates.forEach(dStr => {
         const rep = reportsObj[dStr] || {};
         const ssSett = rep.super_senior?.settlements || [];
-        const sangSett = rep.super_senior_sang?.settlements || [];
 
-        let daySales = 0, dayNet = 0, daySangWinLose = 0, dayProtest = 0;
+        let daySales = 0, dayNet = 0;
 
         if (isAllSS) {
             const summ = rep.super_senior?.summery || rep.member?.summery || {};
@@ -3449,12 +3446,6 @@ function renderCustomReportView() {
                 ? (summ.betAmount1DKhr || 0) + (summ.betAmount2DKhr || 0) + (summ.betAmount3DKhr || 0) + (summ.betAmount4DKhr || 0) + (summ.betAmount5DKhr || 0)
                 : (summ.betAmount1DUsd || 0) + (summ.betAmount2DUsd || 0) + (summ.betAmount3DUsd || 0) + (summ.betAmount4DUsd || 0) + (summ.betAmount5DUsd || 0);
             dayNet = isKhr ? (summ.winLoseAmountKhr || 0) : (summ.winLoseAmountUsd || 0);
-
-            const sangSumm = rep.super_senior_sang?.summery || {};
-            daySangWinLose = isKhr ? (sangSumm.winLoseAmountKhr || 0) : (sangSumm.winLoseAmountUsd || 0);
-
-            const pObj = rep.member?.summery?.protestAmount || summ.protestAmount || {};
-            dayProtest = isKhr ? (pObj.amountKhr || 0) : (pObj.amountUsd || 0);
         }
 
         // Per-SuperSenior breakdown for this day
@@ -3469,53 +3460,27 @@ function renderCustomReportView() {
                 ? (item.betAmount1DKhr || 0) + (item.betAmount2DKhr || 0) + (item.betAmount3DKhr || 0) + (item.betAmount4DKhr || 0) + (item.betAmount5DKhr || 0)
                 : (item.betAmount1DUsd || 0) + (item.betAmount2DUsd || 0) + (item.betAmount3DUsd || 0) + (item.betAmount4DUsd || 0) + (item.betAmount5DUsd || 0);
             const sNet = isKhr ? (item.winLoseAmountKhr || 0) : (item.winLoseAmountUsd || 0);
-            const sProt = isKhr ? (item.protestAmount?.amountKhr || 0) : (item.protestAmount?.amountUsd || 0);
 
             if (!ssAggMap.has(u)) {
-                ssAggMap.set(u, { username: u, nickname: item.nickname || u, sales: 0, net: 0, sangWinLose: 0, protest: 0 });
+                ssAggMap.set(u, { username: u, nickname: item.nickname || u, sales: 0, net: 0 });
             }
             const rec = ssAggMap.get(u);
             rec.sales += sSales;
             rec.net += sNet;
-            rec.protest += sProt;
 
             if (!isAllSS) {
                 daySales += sSales;
                 dayNet += sNet;
-                dayProtest += sProt;
-            }
-        });
-
-        const targetSangItems = isAllSS
-            ? sangSett
-            : sangSett.filter(s => customSelectedSuperSeniors.has(s.username));
-
-        targetSangItems.forEach(item => {
-            const u = item.username;
-            if (!u) return;
-            const sg = isKhr ? (item.winLoseAmountKhr || 0) : (item.winLoseAmountUsd || 0);
-            if (!ssAggMap.has(u)) {
-                ssAggMap.set(u, { username: u, nickname: item.nickname || u, sales: 0, net: 0, sangWinLose: 0, protest: 0 });
-            }
-            ssAggMap.get(u).sangWinLose += sg;
-            if (!isAllSS) {
-                daySangWinLose += sg;
             }
         });
 
         rangeSysSales += daySales;
         rangeSysNet += dayNet;
-        rangeSangWinLose += daySangWinLose;
-        rangeProtest += dayProtest;
 
-        const daySangDeducted = -1 * daySangWinLose;
         dailyRows.push({
             dateStr: dStr,
             sales: daySales,
-            net: dayNet,
-            sangDeducted: daySangDeducted,
-            protest: dayProtest,
-            finalNet: dayNet + dayProtest + daySangDeducted
+            net: dayNet
         });
     });
 
@@ -3524,90 +3489,33 @@ function renderCustomReportView() {
         selectedArr.forEach(u => {
             if (!ssAggMap.has(u)) {
                 const found = superSeniorList.find(s => s.username === u);
-                ssAggMap.set(u, { username: u, nickname: found ? found.nickname : u, sales: 0, net: 0, sangWinLose: 0, protest: 0 });
+                ssAggMap.set(u, { username: u, nickname: found ? found.nickname : u, sales: 0, net: 0 });
             }
         });
     }
 
-    const rangeSangDeducted = -1 * rangeSangWinLose;
-    const rangeFinalNet = rangeSysNet + rangeProtest + rangeSangDeducted;
     const rangeMargin = rangeSysSales > 0 ? (rangeSysNet / rangeSysSales) * 100 : 0;
 
-    // Update KPI Cards
+    // Update 3 Clean KPI Cards
     const elSales = document.getElementById('custom-kpi-sales');
     const elNet = document.getElementById('custom-kpi-net');
-    const elSang = document.getElementById('custom-kpi-sang');
-    const elFinal = document.getElementById('custom-kpi-final');
+    const elDaysVal = document.getElementById('custom-kpi-days-val');
     const elDaysBadge = document.getElementById('custom-kpi-days-badge');
     const elMarginBadge = document.getElementById('custom-kpi-margin-badge');
     const elSsCount = document.getElementById('custom-kpi-ss-count');
-    const elProtest = document.getElementById('custom-kpi-protest');
 
     if (elSales) elSales.innerText = fmtMoney(rangeSysSales, false);
     if (elNet) {
         elNet.innerText = fmtMoney(rangeSysNet, true);
         elNet.style.color = rangeSysNet < 0 ? '#dc2626' : (rangeSysNet > 0 ? '#16a34a' : '#0f172a');
     }
-    if (elSang) {
-        elSang.innerText = fmtMoney(rangeSangDeducted, true);
-        elSang.style.color = rangeSangDeducted < 0 ? '#dc2626' : (rangeSangDeducted > 0 ? '#16a34a' : '#64748b');
-    }
-    if (elFinal) {
-        elFinal.innerText = fmtMoney(rangeFinalNet, true);
-        elFinal.style.color = rangeFinalNet < 0 ? '#dc2626' : (rangeFinalNet > 0 ? '#16a34a' : '#0f172a');
-    }
-    if (elDaysBadge) elDaysBadge.innerHTML = `<i class="fa-solid fa-calendar-days"></i> ${rangeDates.length} ថ្ងៃ (${rangeDates[0].slice(0,5)} → ${rangeDates[rangeDates.length-1].slice(0,5)})`;
+    if (elDaysVal) elDaysVal.innerText = `${rangeDates.length} ថ្ងៃ`;
+    if (elDaysBadge) elDaysBadge.innerHTML = `<i class="fa-solid fa-calendar-check"></i> ${rangeDates[0]} → ${rangeDates[rangeDates.length - 1]}`;
     if (elMarginBadge) {
         elMarginBadge.className = `sub-badge-chip ${rangeMargin >= 0 ? 'pos' : 'neg'}`;
         elMarginBadge.innerHTML = `<i class="fa-solid fa-percent"></i> ${rangeMargin >= 0 ? '+' : ''}${rangeMargin.toFixed(2)}%`;
     }
     if (elSsCount) elSsCount.innerText = scopeLabel;
-    if (elProtest) elProtest.innerText = `តវ៉ា: ${fmtMoney(rangeProtest, true)}`;
-
-    // Render Sang & Settlement Box under Panel 1
-    const sangSummaryBox = document.getElementById('custom-sang-summary');
-    if (sangSummaryBox) {
-        sangSummaryBox.innerHTML = `
-            <div class="sang-summary-panel-wrapper">
-                <div class="sang-badge-box">
-                    <div style="font-size: 0.88rem; font-weight: 700; color: #475569; display: flex; align-items: center; gap: 6px;">
-                        <i class="fa-solid fa-arrows-split-up-and-left text-green"></i>
-                        <span>ទិន្នន័យលេខសាង (${rangeDates.length} ថ្ងៃ)</span>
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 12px; background: #fff; padding: 8px 16px; border-radius: 8px; border: 1px solid #cbd5e1; box-shadow: 0 1px 2px rgba(0,0,0,0.04);">
-                        <span style="font-weight: 700; color: #334155; font-size: 0.92rem;">សាងលេខ (× -1) ៖</span>
-                        <span style="font-size: 1.1rem; font-weight: 800; font-family: 'Outfit', sans-serif;">${fmtColoredSettlement(rangeSangDeducted)}</span>
-                    </div>
-                </div>
-                <div class="sang-settlement-calc-box">
-                    <table style="width: 100%; border-collapse: collapse; font-family: 'Kantumruy Pro', sans-serif; font-size: 0.9rem;">
-                        <tbody>
-                            <tr style="border-bottom: 1px solid #f1f5f9;">
-                                <td style="padding: 7px 14px; font-weight: 600; color: #475569;">ស៊ី/ខាត ឆ្នោតសរុប (System)</td>
-                                <td style="padding: 7px 14px; text-align: right; font-family: 'Outfit', sans-serif;">${fmtColoredSettlement(rangeSysNet)}</td>
-                                <td style="padding: 7px 10px; text-align: center; color: #94a3b8; font-size: 0.8rem; width: 70px;">System</td>
-                            </tr>
-                            <tr style="border-bottom: 1px solid #f1f5f9;">
-                                <td style="padding: 7px 14px; font-weight: 600; color: #475569;">តវ៉ាសរុប -&gt;</td>
-                                <td style="padding: 7px 14px; text-align: right; font-family: 'Outfit', sans-serif;">${fmtColoredSettlement(rangeProtest)}</td>
-                                <td style="padding: 7px 10px; text-align: center;"></td>
-                            </tr>
-                            <tr style="border-bottom: 2px solid #cbd5e1; background: #fef2f2;">
-                                <td style="padding: 7px 14px; font-weight: 700; color: #991b1b;">ទូទាត់(សាងលេខ) -&gt;</td>
-                                <td style="padding: 7px 14px; text-align: right; font-family: 'Outfit', sans-serif;">${fmtColoredSettlement(rangeSangDeducted)}</td>
-                                <td style="padding: 7px 10px; text-align: center; color: #64748b; font-weight: 700; font-size: 0.8rem;">Company</td>
-                            </tr>
-                            <tr style="background: #f0fdf4;">
-                                <td style="padding: 9px 14px; font-weight: 800; color: #166534;">ប្រាក់ទូទាត់ចុងក្រោយសរុប</td>
-                                <td style="padding: 9px 14px; text-align: right; font-family: 'Outfit', sans-serif; font-size: 1.05rem;">${fmtColoredSettlement(rangeFinalNet)}</td>
-                                <td style="padding: 9px 10px; text-align: center; color: #16a34a; font-weight: 800; font-size: 0.8rem;">Final</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        `;
-    }
 
     // =========================================================
     // 2. PANEL 2: PER-SUPERSENIOR BREAKDOWN TABLE
@@ -3616,29 +3524,23 @@ function renderCustomReportView() {
     if (ssTbody) {
         let ssList = Array.from(ssAggMap.values());
         if (isAllSS) {
-            ssList = ssList.filter(r => r.sales !== 0 || r.net !== 0 || r.sangWinLose !== 0);
+            ssList = ssList.filter(r => r.sales !== 0 || r.net !== 0);
         }
         ssList.sort((a, b) => b.sales - a.sales);
 
         if (ssList.length === 0) {
-            ssTbody.innerHTML = `<tr><td colspan="8" class="text-center" style="padding: 1.5rem; color: #64748b;">មិនមានទិន្នន័យ SuperSenior ក្នុងចន្លោះថ្ងៃនេះឡើយ</td></tr>`;
+            ssTbody.innerHTML = `<tr><td colspan="6" class="text-center" style="padding: 1.5rem; color: #64748b;">មិនមានទិន្នន័យ SuperSenior ក្នុងចន្លោះថ្ងៃនេះឡើយ</td></tr>`;
         } else {
             let html = '';
-            let sumSales = 0, sumNet = 0, sumSangDed = 0, sumFinal = 0;
+            let sumSales = 0, sumNet = 0;
 
             ssList.forEach((r, idx) => {
-                const sangDed = -1 * r.sangWinLose;
-                const finalN = r.net + r.protest + sangDed;
                 const pct = r.sales > 0 ? (r.net / r.sales) * 100 : 0;
 
                 sumSales += r.sales;
                 sumNet += r.net;
-                sumSangDed += sangDed;
-                sumFinal += finalN;
 
                 const netCls = r.net < 0 ? 'text-red-bold' : (r.net > 0 ? 'text-green font-semibold' : '');
-                const sangCls = sangDed < 0 ? 'text-red-bold' : (sangDed > 0 ? 'text-green font-semibold' : '');
-                const finalCls = finalN < 0 ? 'text-red-bold' : (finalN > 0 ? 'text-green font-bold' : '');
                 const pctBadge = r.sales > 0
                     ? `<span class="pct-badge ${pct >= 0 ? 'pct-pos' : 'pct-neg'}">${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%</span>`
                     : `<span class="pct-badge pct-zero">0.00%</span>`;
@@ -3650,8 +3552,6 @@ function renderCustomReportView() {
                     <td class="text-right font-semibold">${formatNum(r.sales)}</td>
                     <td class="text-right ${netCls}">${formatNum(r.net)}</td>
                     <td class="text-center">${pctBadge}</td>
-                    <td class="text-right ${sangCls}">${formatNum(sangDed)}</td>
-                    <td class="text-right ${finalCls}">${formatNum(finalN)}</td>
                 </tr>`;
             });
 
@@ -3665,8 +3565,6 @@ function renderCustomReportView() {
                 <td class="text-right font-bold text-blue">${formatNum(sumSales)}</td>
                 <td class="text-right ${sumNet < 0 ? 'text-red-bold' : 'text-green font-bold'}">${formatNum(sumNet)}</td>
                 <td class="text-center">${totPctBadge}</td>
-                <td class="text-right ${sumSangDed < 0 ? 'text-red-bold' : 'text-green font-bold'}">${formatNum(sumSangDed)}</td>
-                <td class="text-right ${sumFinal < 0 ? 'text-red-bold' : 'text-green font-bold'}">${formatNum(sumFinal)}</td>
             </tr>`;
             ssTbody.innerHTML = html;
         }
@@ -3678,13 +3576,11 @@ function renderCustomReportView() {
     const dailyTbody = document.getElementById('custom-daily-tbody');
     if (dailyTbody) {
         let html = '';
-        let sumSales = 0, sumNet = 0, sumSangDed = 0, sumFinal = 0;
+        let sumSales = 0, sumNet = 0;
 
         dailyRows.forEach((d, idx) => {
             sumSales += d.sales;
             sumNet += d.net;
-            sumSangDed += d.sangDeducted;
-            sumFinal += d.finalNet;
 
             const pct = d.sales > 0 ? (d.net / d.sales) * 100 : 0;
             let trendHtml = '';
@@ -3700,8 +3596,6 @@ function renderCustomReportView() {
             }
 
             const netCls = d.net < 0 ? 'text-red-bold' : (d.net > 0 ? 'text-green font-semibold' : '');
-            const sangCls = d.sangDeducted < 0 ? 'text-red-bold' : (d.sangDeducted > 0 ? 'text-green font-semibold' : '');
-            const finalCls = d.finalNet < 0 ? 'text-red-bold' : (d.finalNet > 0 ? 'text-green font-bold' : '');
             const pctBadge = d.sales > 0
                 ? `<span class="pct-badge ${pct >= 0 ? 'pct-pos' : 'pct-neg'}">${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%</span>`
                 : `<span class="pct-badge pct-zero">0.00%</span>`;
@@ -3711,8 +3605,6 @@ function renderCustomReportView() {
                 <td class="text-right font-semibold">${formatNum(d.sales)}</td>
                 <td class="text-right ${netCls}">${formatNum(d.net)}${trendHtml}</td>
                 <td class="text-center">${pctBadge}</td>
-                <td class="text-right ${sangCls}">${formatNum(d.sangDeducted)}</td>
-                <td class="text-right ${finalCls}">${formatNum(d.finalNet)}</td>
             </tr>`;
         });
 
@@ -3726,8 +3618,6 @@ function renderCustomReportView() {
             <td class="text-right font-bold text-blue">${formatNum(sumSales)}</td>
             <td class="text-right ${sumNet < 0 ? 'text-red-bold' : 'text-green font-bold'}">${formatNum(sumNet)}</td>
             <td class="text-center">${totPctBadge}</td>
-            <td class="text-right ${sumSangDed < 0 ? 'text-red-bold' : 'text-green font-bold'}">${formatNum(sumSangDed)}</td>
-            <td class="text-right ${sumFinal < 0 ? 'text-red-bold' : 'text-green font-bold'}">${formatNum(sumFinal)}</td>
         </tr>`;
 
         dailyTbody.innerHTML = html;
