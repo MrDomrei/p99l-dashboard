@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="styles.css?v=24">
+    <link rel="stylesheet" href="styles.css?v=26">
 </head>
 <body>
     <!-- Fullscreen Modern Mobile Loading Overlay -->
@@ -99,6 +99,10 @@
                     <i class="fa-solid fa-file-invoice-dollar"></i>
                     <span>Report (របាយការណ៍)</span>
                 </a>
+                <a href="#custom-report-section" class="nav-item" id="nav-custom-report" onclick="showSection('custom-report', event); closeMobileSidebar();">
+                    <i class="fa-solid fa-calendar-days"></i>
+                    <span>របាយការណ៍តាមថ្ងៃ (Range)</span>
+                </a>
                 <a href="#monthly-report-section" class="nav-item" id="nav-monthly-report" onclick="showSection('monthly-report', event); closeMobileSidebar();">
                     <i class="fa-solid fa-calendar-check"></i>
                     <span>Monthly Report (ស៊ីខាតប្រចាំខែ)</span>
@@ -176,7 +180,7 @@
                             <option value="09-2026">📅 ខែកញ្ញា 2026 (September 2026)</option>
                         </select>
                     </div>
-                    <div class="search-box">
+                    <div class="search-box" id="header-global-search-box" style="display: none;">
                         <i class="fa-solid fa-magnifying-glass"></i>
                         <input type="text" id="global-search" placeholder="ស្វែងរកតាមកូដ ឬឈ្មោះ...">
                     </div>
@@ -212,30 +216,26 @@
                         </div>
                     </div>
 
-                    <!-- Filter Input Controls -->
-                    <div class="ss-controls-row">
-                        <!-- Auto-Complete Search Input -->
-                        <div class="ss-search-field">
+                    <!-- Filter Input Controls (Single Unified Searchable Picker) -->
+                    <div class="ss-controls-row ss-single-row">
+                        <div class="ss-combobox-wrapper" id="dash-ss-combobox">
                             <i class="fa-solid fa-magnifying-glass ss-field-icon"></i>
-                            <input 
-                                type="text" 
-                                id="supersenior-auto-input" 
-                                list="supersenior-datalist" 
-                                placeholder="🔍 វាយឈ្មោះ ឬកូដ SuperSenior (Auto-Search)..." 
-                                class="ss-modern-input"
-                                oninput="onSuperSeniorAutoSelectInput(this.value)"
+                            <input
+                                type="text"
+                                id="supersenior-auto-input"
+                                placeholder="🔍 ស្វែងរក ឬជ្រើសរើស SuperSenior (ទាំងអស់ - ALL)..."
+                                class="ss-modern-input ss-combo-input"
+                                autocomplete="off"
+                                onfocus="openSingleSsMenu('dash')"
+                                oninput="filterSingleSsMenu('dash', this.value)"
                             >
-                            <datalist id="supersenior-datalist">
-                                <!-- Populated dynamically -->
-                            </datalist>
-                        </div>
-
-                        <!-- Dropdown Select Box -->
-                        <div class="ss-dropdown-field">
-                            <i class="fa-solid fa-user-shield ss-field-icon"></i>
-                            <select id="supersenior-dropdown" class="ss-modern-select" onchange="onSuperSeniorFilterChange(this.value)">
-                                <option value="ALL">👑 SuperSenior ទាំងអស់ (All)</option>
-                            </select>
+                            <button type="button" class="ss-combo-clear" id="dash-ss-clear-btn" onclick="selectSuperSenior('ALL')" title="បង្ហាញទាំងអស់" style="display: none;">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                            <button type="button" class="ss-combo-toggle" onclick="toggleSingleSsMenu('dash')" title="បើកបញ្ជី">
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                            <div class="ss-combo-menu" id="dash-ss-menu"></div>
                         </div>
                     </div>
 
@@ -406,13 +406,28 @@
                                 </select>
                             </div>
 
-                            <!-- SuperSenior List Dropdown Box -->
-                            <div style="display: flex; align-items: center; gap: 8px;">
-                                <span style="font-weight: 700; color: #0f172a; white-space: nowrap;"><i class="fa-solid fa-crown"></i> ជ្រើសរើស SuperSenior៖</span>
-                                <select id="report-supersenior-dropdown" class="date-select-picker" style="min-width: 260px;" onchange="onReportSuperSeniorDropdownChange(this.value)">
-                                    <option value="ALL">👑 SuperSenior ទាំងអស់ (ALL)</option>
-                                    <!-- Populated dynamically via app.js -->
-                                </select>
+                            <!-- Single Unified Searchable SuperSenior Picker -->
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                <span style="font-weight: 700; color: #0f172a; white-space: nowrap;"><i class="fa-solid fa-crown"></i> SuperSenior៖</span>
+                                <div class="ss-combobox-wrapper ss-combobox-compact" id="report-ss-combobox">
+                                    <i class="fa-solid fa-magnifying-glass ss-field-icon"></i>
+                                    <input
+                                        type="text"
+                                        id="report-ss-auto-input"
+                                        placeholder="🔍 ស្វែងរក ឬជ្រើស SuperSenior (ALL)..."
+                                        class="ss-modern-input ss-combo-input"
+                                        autocomplete="off"
+                                        onfocus="openSingleSsMenu('report')"
+                                        oninput="filterSingleSsMenu('report', this.value)"
+                                    >
+                                    <button type="button" class="ss-combo-clear" id="report-ss-clear-btn" onclick="selectReportSuperSenior('ALL')" title="បង្ហាញទាំងអស់" style="display: none;">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                    <button type="button" class="ss-combo-toggle" onclick="toggleSingleSsMenu('report')" title="បើកបញ្ជី">
+                                        <i class="fa-solid fa-chevron-down"></i>
+                                    </button>
+                                    <div class="ss-combo-menu" id="report-ss-menu"></div>
+                                </div>
                             </div>
                         </div>
 
@@ -470,6 +485,191 @@
                     <div id="report-cumulative-sang-summary"></div>
                 </div>
 
+            </div>
+
+            <!-- SECTION 3: CUSTOM DATE RANGE & MULTI-SUPERSENIOR REPORT -->
+            <div id="custom-report-section" class="view-section" style="display: none;">
+                <!-- Filter Card: From Date -> To Date + Multi-Select SuperSenior -->
+                <div class="glass-card custom-filter-card" style="margin-bottom: 1.25rem;">
+                    <div class="custom-filter-top">
+                        <div class="custom-filter-controls">
+                            <!-- From Date -->
+                            <div class="custom-filter-item">
+                                <label for="custom-from-date"><i class="fa-solid fa-calendar-day text-green"></i> ពីថ្ងៃ (From)៖</label>
+                                <select id="custom-from-date" class="date-select-picker" onchange="onCustomDateRangeChange('from')"></select>
+                            </div>
+
+                            <!-- To Date -->
+                            <div class="custom-filter-item">
+                                <label for="custom-to-date"><i class="fa-solid fa-calendar-check text-blue"></i> ដល់ថ្ងៃ (To)៖</label>
+                                <select id="custom-to-date" class="date-select-picker" onchange="onCustomDateRangeChange('to')"></select>
+                            </div>
+
+                            <!-- Multi-Select SuperSenior Dropdown -->
+                            <div class="custom-filter-item custom-ss-picker-item">
+                                <label><i class="fa-solid fa-crown" style="color: #d97706;"></i> SuperSenior៖</label>
+                                <div class="ss-multiselect-wrapper" id="custom-ss-multiselect">
+                                    <button type="button" class="ss-multiselect-trigger" id="custom-ss-trigger" onclick="toggleCustomSsDropdown()">
+                                        <span id="custom-ss-trigger-label">👑 SuperSenior ទាំងអស់ (ALL)</span>
+                                        <i class="fa-solid fa-chevron-down"></i>
+                                    </button>
+                                    <div class="ss-multiselect-panel" id="custom-ss-panel">
+                                        <div class="ss-ms-search-bar">
+                                            <i class="fa-solid fa-magnifying-glass"></i>
+                                            <input type="text" id="custom-ss-search" placeholder="ស្វែងរកកូដ ឬឈ្មោះ SuperSenior..." oninput="renderCustomSsOptions(this.value)">
+                                        </div>
+                                        <div class="ss-ms-actions">
+                                            <button type="button" class="ss-ms-btn ss-ms-btn-all" onclick="selectAllCustomSs()">
+                                                <i class="fa-solid fa-check-double"></i> ទាំងអស់ (ALL)
+                                            </button>
+                                            <button type="button" class="ss-ms-btn ss-ms-btn-clear" onclick="clearCustomSsSelection()">
+                                                <i class="fa-solid fa-eraser"></i> សម្អាត (Clear)
+                                            </button>
+                                        </div>
+                                        <div class="ss-ms-options" id="custom-ss-options"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Currency Toggle -->
+                        <div class="currency-toggle-group">
+                            <button class="btn-currency active" id="btn-custom-khr" onclick="setCustomReportCurrency('KHR')">៛ KHR</button>
+                            <button class="btn-currency" id="btn-custom-usd" onclick="setCustomReportCurrency('USD')">$ USD</button>
+                        </div>
+                    </div>
+
+                    <!-- Quick Date Range Presets + Selected Chips -->
+                    <div class="custom-filter-bottom">
+                        <div class="custom-preset-group">
+                            <span class="ss-quick-label"><i class="fa-solid fa-bolt"></i> ជ្រើសថ្ងៃលឿន៖</span>
+                            <button type="button" class="ss-pill" onclick="applyCustomDatePreset('latest')">ថ្ងៃចុងក្រោយ</button>
+                            <button type="button" class="ss-pill" onclick="applyCustomDatePreset('last3')">៣ ថ្ងៃចុងក្រោយ</button>
+                            <button type="button" class="ss-pill" onclick="applyCustomDatePreset('last7')">៧ ថ្ងៃចុងក្រោយ</button>
+                            <button type="button" class="ss-pill" onclick="applyCustomDatePreset('full')">ពេញខែ</button>
+                        </div>
+                        <div class="custom-selected-chips" id="custom-selected-chips"></div>
+                    </div>
+                </div>
+
+                <!-- Summary KPI Cards -->
+                <div class="dashboard-grid-4" style="margin-bottom: 1.25rem;">
+                    <div class="metric-card-modern card-theme-purple">
+                        <div class="card-header">
+                            <span>លុយលក់សរុប (Range Sales)</span>
+                            <div class="card-icon"><i class="fa-solid fa-money-bill-trend-up"></i></div>
+                        </div>
+                        <div class="card-value" id="custom-kpi-sales">0 ៛</div>
+                        <div class="card-footer">
+                            <span class="sub-badge-chip neutral" id="custom-kpi-days-badge"><i class="fa-solid fa-calendar-days"></i> 0 ថ្ងៃ</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card-modern card-theme-green">
+                        <div class="card-header">
+                            <span>ស៊ីខាតឆ្នោតសរុប (System Net)</span>
+                            <div class="card-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+                        </div>
+                        <div class="card-value" id="custom-kpi-net">0 ៛</div>
+                        <div class="card-footer">
+                            <span class="sub-badge-chip pos" id="custom-kpi-margin-badge"><i class="fa-solid fa-percent"></i> 0.00%</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card-modern card-theme-rose">
+                        <div class="card-header">
+                            <span>ទូទាត់លេខសាង (Sang × -1)</span>
+                            <div class="card-icon"><i class="fa-solid fa-arrows-split-up-and-left"></i></div>
+                        </div>
+                        <div class="card-value" id="custom-kpi-sang">0 ៛</div>
+                        <div class="card-footer">
+                            <span class="subtext" id="custom-kpi-ss-count">SuperSenior ទាំងអស់ (ALL)</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card-modern card-theme-amber">
+                        <div class="card-header">
+                            <span>ប្រាក់ទូទាត់ចុងក្រោយ (Final Net)</span>
+                            <div class="card-icon"><i class="fa-solid fa-wallet"></i></div>
+                        </div>
+                        <div class="card-value" id="custom-kpi-final">0 ៛</div>
+                        <div class="card-footer">
+                            <span class="subtext" id="custom-kpi-protest">តវ៉ា: 0 ៛</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel 1: 8-Lottery Breakdown for Selected Range & SuperSeniors -->
+                <div class="glass-card" style="margin-bottom: 1.5rem;">
+                    <div class="chart-header-bar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                        <h3>
+                            <i class="fa-solid fa-layer-group text-green"></i>
+                            តារាងទី ១ ៖ សរុបតាមប្រភេទឆ្នោតទាំង ៨ (Lottery Breakdown)
+                            <span id="custom-panel1-badge" style="font-size: 0.85rem; background: #e8f5e9; color: #2e7d32; padding: 4px 10px; border-radius: 6px; margin-left: 8px; font-weight: 700;"></span>
+                        </h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="p99l-green-table" id="custom-lottery-table">
+                            <thead id="custom-lottery-thead"></thead>
+                            <tbody id="custom-lottery-tbody"></tbody>
+                        </table>
+                    </div>
+                    <div id="custom-sang-summary"></div>
+                </div>
+
+                <!-- Panel 2: Per-SuperSenior Breakdown for Selected Range -->
+                <div class="glass-card" style="margin-bottom: 1.5rem;">
+                    <div class="chart-header-bar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                        <h3>
+                            <i class="fa-solid fa-crown" style="color: #d97706;"></i>
+                            តារាងទី ២ ៖ សរុបតាម SuperSenior នីមួយៗ (SuperSenior Breakdown)
+                            <span id="custom-panel2-badge" style="font-size: 0.85rem; background: #fef3c7; color: #b45309; padding: 4px 10px; border-radius: 6px; margin-left: 8px; font-weight: 700;"></span>
+                        </h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="p99l-green-table" id="custom-ss-table">
+                            <thead>
+                                <tr class="header-green-bar">
+                                    <th class="text-center" style="width: 55px;">NO</th>
+                                    <th class="text-left">SuperSenior</th>
+                                    <th class="text-left">ឈ្មោះ (Nickname)</th>
+                                    <th class="text-right">លុយលក់សរុប</th>
+                                    <th class="text-right">ស៊ីខាតឆ្នោត (System Net)</th>
+                                    <th class="text-center">ភាគរយ (%)</th>
+                                    <th class="text-right">លេខសាង (× -1)</th>
+                                    <th class="text-right">ទូទាត់ចុងក្រោយ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="custom-ss-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Panel 3: Daily Breakdown within Selected Range -->
+                <div class="glass-card" style="margin-bottom: 1.5rem;">
+                    <div class="chart-header-bar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                        <h3>
+                            <i class="fa-solid fa-calendar-week text-blue"></i>
+                            តារាងទី ៣ ៖ សរុបតាមថ្ងៃនីមួយៗ (Daily Breakdown)
+                            <span id="custom-panel3-badge" style="font-size: 0.85rem; background: #e0f2fe; color: #0284c7; padding: 4px 10px; border-radius: 6px; margin-left: 8px; font-weight: 700;"></span>
+                        </h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="p99l-green-table" id="custom-daily-table">
+                            <thead>
+                                <tr class="header-green-bar">
+                                    <th class="text-center">កាលបរិច្ឆេទ</th>
+                                    <th class="text-right">លុយលក់សរុប</th>
+                                    <th class="text-right">ស៊ីខាតប្រចាំថ្ងៃ (ធៀបថ្ងៃមុន)</th>
+                                    <th class="text-center">ភាគរយ (%)</th>
+                                    <th class="text-right">លេខសាង (× -1)</th>
+                                    <th class="text-right">ទូទាត់ចុងក្រោយ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="custom-daily-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
 
             <!-- SECTION 4: MONTHLY REPORT VIEW (តារាងស៊ីខាតសរុបប្រចាំខែ 100%) -->
@@ -869,6 +1069,10 @@
             <i class="fa-solid fa-file-invoice-dollar"></i>
             <span>Report</span>
         </a>
+        <a href="#custom-report-section" class="mobile-nav-item" id="mob-nav-custom-report" onclick="showSection('custom-report', event)">
+            <i class="fa-solid fa-calendar-days"></i>
+            <span>តាមថ្ងៃ</span>
+        </a>
         <a href="#monthly-report-section" class="mobile-nav-item" id="mob-nav-monthly-report" onclick="showSection('monthly-report', event)">
             <i class="fa-solid fa-calendar-check"></i>
             <span>Monthly</span>
@@ -883,6 +1087,6 @@
         </a>
     </nav>
 
-    <script src="app.js?v=25"></script>
+    <script src="app.js?v=26"></script>
 </body>
 </html>

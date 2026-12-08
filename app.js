@@ -183,11 +183,19 @@ function showSection(sec, event) {
 
     document.getElementById('dash-section').style.display = 'none';
     document.getElementById('report-section').style.display = 'none';
+    const customSec = document.getElementById('custom-report-section');
+    if (customSec) customSec.style.display = 'none';
     const monthlySec = document.getElementById('monthly-report-section');
     if (monthlySec) monthlySec.style.display = 'none';
     const sangSec = document.getElementById('sang-report-section');
     if (sangSec) sangSec.style.display = 'none';
     document.getElementById('table-section').style.display = 'none';
+
+    // Show top header global search ONLY on 32-column table view to avoid duplicate search boxes
+    const headerSearchBox = document.getElementById('header-global-search-box');
+    if (headerSearchBox) {
+        headerSearchBox.style.display = (sec === 'table') ? 'flex' : 'none';
+    }
 
     const mInfo = getActiveMonthInfo();
     document.title = `P99L Admin - Dashboard & Report (${mInfo.mUpper} ${mInfo.yStr})`;
@@ -208,6 +216,13 @@ function showSection(sec, event) {
         document.getElementById('header-main-title').innerText = `របាយការណ៍សង្ខេបតាមប្រភេទឆ្នោត (Report View - ${mInfo.mKh} ${mInfo.yStr})`;
         document.getElementById('header-sub-title').innerText = 'ផ្ទាំងទី ១ (ប្រចាំថ្ងៃ) និង ផ្ទាំងទី ២ (របាយការណ៍សរុបពីថ្ងៃ 01 ដល់ថ្ងៃជ្រើសរើស)';
         renderReportView();
+    } else if (sec === 'custom-report') {
+        if (customSec) customSec.style.display = 'block';
+        const navCustom = document.getElementById('nav-custom-report');
+        if (navCustom) navCustom.classList.add('active');
+        document.getElementById('header-main-title').innerText = `របាយការណ៍តាមកាលបរិច្ឆេទ (Custom Range - ${mInfo.mKh} ${mInfo.yStr})`;
+        document.getElementById('header-sub-title').innerText = 'ជ្រើសពីថ្ងៃ ដល់ ថ្ងៃ និងជ្រើស SuperSenior ១ ឬ ច្រើន ឬ ទាំងអស់ (ALL)';
+        renderCustomReportView();
     } else if (sec === 'monthly-report') {
         if (monthlySec) monthlySec.style.display = 'block';
         const navMonthly = document.getElementById('nav-monthly-report');
@@ -316,12 +331,15 @@ async function switchMonth(monthKey) {
         initSuperSeniorFilter();
         initDateSelector();
         initReportFilters();
+        initCustomReportFilters();
         initMonthlyFilters();
         initSangDateDropdown();
         loadLevelData();
 
         const hash = window.location.hash.replace('#', '').replace('-section', '');
-        if (hash === 'monthly-report' || hash === 'monthly') {
+        if (hash === 'custom-report' || hash === 'custom') {
+            showSection('custom-report');
+        } else if (hash === 'monthly-report' || hash === 'monthly') {
             showSection('monthly-report');
         } else if (hash === 'sang-report' || hash === 'sang') {
             showSection('sang-report');
@@ -377,11 +395,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         initSuperSeniorFilter();
         initDateSelector();
         initReportFilters();
+        initCustomReportFilters();
         initMonthlyFilters();
         loadLevelData();
 
         const hash = window.location.hash.replace('#', '').replace('-section', '');
-        if (hash === 'monthly-report' || hash === 'monthly') {
+        if (hash === 'custom-report' || hash === 'custom') {
+            showSection('custom-report');
+        } else if (hash === 'monthly-report' || hash === 'monthly') {
             showSection('monthly-report');
         } else if (hash === 'sang-report' || hash === 'sang') {
             showSection('sang-report');
@@ -406,6 +427,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             const h = window.location.hash.replace('#', '').replace('-section', '');
             if (h === 'dash') showSection('dash');
             else if (h === 'report') showSection('report');
+            else if (h === 'custom-report' || h === 'custom') showSection('custom-report');
             else if (h === 'monthly-report' || h === 'monthly') showSection('monthly-report');
             else if (h === 'sang-report' || h === 'sang') showSection('sang-report');
             else if (h === 'table') showSection('table');
@@ -426,13 +448,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 function initSuperSeniorFilter() {
-    const ssDropdown = document.getElementById('supersenior-dropdown');
-    const ssDatalist = document.getElementById('supersenior-datalist');
     const quickPills = document.getElementById('quick-ss-pills');
-
-    ssDropdown.innerHTML = '<option value="ALL">👑 SuperSenior ទាំងអស់ (All)</option>';
-    ssDatalist.innerHTML = '<option value="ALL (SuperSenior ទាំងអស់)"></option>';
-    quickPills.innerHTML = '';
+    if (quickPills) quickPills.innerHTML = '';
 
     const reportsObj = rawData.reports || {};
     const ssMap = new Map();
@@ -450,57 +467,163 @@ function initSuperSeniorFilter() {
     superSeniorList = [];
     const sortedUsernames = Array.from(ssMap.keys()).sort();
 
-    const pillAll = document.createElement('button');
-    pillAll.className = 'ss-pill active';
-    pillAll.dataset.ss = 'ALL';
-    pillAll.innerText = 'ALL (ទាំងអស់)';
-    pillAll.onclick = () => selectSuperSenior('ALL');
-    quickPills.appendChild(pillAll);
+    if (quickPills) {
+        const pillAll = document.createElement('button');
+        pillAll.className = 'ss-pill active';
+        pillAll.dataset.ss = 'ALL';
+        pillAll.innerText = 'ALL (ទាំងអស់)';
+        pillAll.onclick = () => selectSuperSenior('ALL');
+        quickPills.appendChild(pillAll);
+    }
 
     sortedUsernames.forEach(u => {
         const nick = ssMap.get(u);
         const label = `${u} - ${nick}`;
         superSeniorList.push({ username: u, nickname: nick, label: label });
-
-        const opt = document.createElement('option');
-        opt.value = u;
-        opt.innerText = `👑 ${u} (${nick})`;
-        ssDropdown.appendChild(opt);
-
-        const optData = document.createElement('option');
-        optData.value = `${u} - ${nick}`;
-        ssDatalist.appendChild(optData);
     });
 
-    sortedUsernames.slice(0, 6).forEach(u => {
-        const nick = ssMap.get(u);
-        const btn = document.createElement('button');
-        btn.className = 'ss-pill';
-        btn.dataset.ss = u;
-        btn.innerText = `${u} (${nick})`;
-        btn.onclick = () => selectSuperSenior(u);
-        quickPills.appendChild(btn);
-    });
+    if (quickPills) {
+        sortedUsernames.slice(0, 6).forEach(u => {
+            const nick = ssMap.get(u);
+            const btn = document.createElement('button');
+            btn.className = 'ss-pill';
+            btn.dataset.ss = u;
+            btn.innerText = `${u} (${nick})`;
+            btn.onclick = () => selectSuperSenior(u);
+            quickPills.appendChild(btn);
+        });
+    }
+
+    selectedSuperSeniorKey = 'ALL';
+    const ssInput = document.getElementById('supersenior-auto-input');
+    const clearBtn = document.getElementById('dash-ss-clear-btn');
+    if (ssInput) ssInput.value = '';
+    if (clearBtn) clearBtn.style.display = 'none';
+    renderSingleSsMenu('dash', '');
 }
 
-function onSuperSeniorAutoSelectInput(val) {
-    const query = val.toLowerCase().trim();
-    
-    if (!query || query.includes('all') || query.includes('ទាំងអស់')) {
-        selectSuperSenior('ALL', false);
-        return;
+// Unified Single Searchable SuperSenior Combobox (used on Dashboard & Report)
+function renderSingleSsMenu(scope, query = '') {
+    const menuId = scope === 'dash' ? 'dash-ss-menu' : 'report-ss-menu';
+    const menu = document.getElementById(menuId);
+    if (!menu) return;
+
+    const currentVal = scope === 'dash' ? selectedSuperSeniorKey : reportSelectedSuperSenior;
+    const q = (query || '').toLowerCase().trim();
+
+    let html = '';
+    const showAll = !q || 'all'.includes(q) || 'ទាំងអស់'.includes(q) || 'supersenior'.includes(q);
+    if (showAll) {
+        const isActive = (!currentVal || currentVal === 'ALL');
+        html += `<div class="ss-combo-option ${isActive ? 'active' : ''}" onmousedown="event.preventDefault(); ${scope === 'dash' ? "selectSuperSenior('ALL')" : "selectReportSuperSenior('ALL')"}">
+            <span class="ss-opt-code">👑 ALL</span>
+            <span class="ss-opt-nick">SuperSenior ទាំងអស់</span>
+        </div>`;
     }
 
-    const matched = superSeniorList.find(item => 
-        item.username.toLowerCase() === query ||
-        item.nickname.toLowerCase() === query ||
-        item.label.toLowerCase() === query ||
-        item.label.toLowerCase().includes(query)
+    const filtered = superSeniorList.filter(item =>
+        !q ||
+        item.username.toLowerCase().includes(q) ||
+        item.nickname.toLowerCase().includes(q) ||
+        item.label.toLowerCase().includes(q)
     );
 
-    if (matched) {
-        selectSuperSenior(matched.username, false);
+    if (filtered.length === 0 && !showAll) {
+        html = `<div class="ss-combo-empty">មិនមាន SuperSenior "${query}" ឡើយ</div>`;
+    } else {
+        filtered.forEach(item => {
+            const isActive = currentVal === item.username;
+            const safeU = item.username.replace(/'/g, "\\'");
+            html += `<div class="ss-combo-option ${isActive ? 'active' : ''}" onmousedown="event.preventDefault(); ${scope === 'dash' ? `selectSuperSenior('${safeU}')` : `selectReportSuperSenior('${safeU}')`}">
+                <span class="ss-opt-code">👑 ${item.username}</span>
+                <span class="ss-opt-nick">${item.nickname}</span>
+            </div>`;
+        });
     }
+
+    menu.innerHTML = html;
+}
+
+function openSingleSsMenu(scope) {
+    closeAllSsMenus(scope);
+    const menuId = scope === 'dash' ? 'dash-ss-menu' : 'report-ss-menu';
+    const inputId = scope === 'dash' ? 'supersenior-auto-input' : 'report-ss-auto-input';
+    const menu = document.getElementById(menuId);
+    const input = document.getElementById(inputId);
+    if (!menu) return;
+    if (input) input.select();
+    renderSingleSsMenu(scope, '');
+    menu.classList.add('open');
+}
+
+function toggleSingleSsMenu(scope) {
+    const menuId = scope === 'dash' ? 'dash-ss-menu' : 'report-ss-menu';
+    const inputId = scope === 'dash' ? 'supersenior-auto-input' : 'report-ss-auto-input';
+    const menu = document.getElementById(menuId);
+    const input = document.getElementById(inputId);
+    if (!menu) return;
+    if (menu.classList.contains('open')) {
+        menu.classList.remove('open');
+    } else {
+        openSingleSsMenu(scope);
+        if (input) input.focus();
+    }
+}
+
+function filterSingleSsMenu(scope, val) {
+    const menuId = scope === 'dash' ? 'dash-ss-menu' : 'report-ss-menu';
+    const menu = document.getElementById(menuId);
+    if (menu) menu.classList.add('open');
+    renderSingleSsMenu(scope, val);
+
+    const query = (val || '').toLowerCase().trim();
+    if (!query) {
+        if (scope === 'dash') selectSuperSenior('ALL', false);
+        else selectReportSuperSenior('ALL', false);
+        return;
+    }
+    const exact = superSeniorList.find(item =>
+        item.username.toLowerCase() === query ||
+        item.label.toLowerCase() === query
+    );
+    if (exact) {
+        if (scope === 'dash') selectSuperSenior(exact.username, false);
+        else selectReportSuperSenior(exact.username, false);
+    }
+}
+
+function closeAllSsMenus(exceptScope = null) {
+    if (exceptScope !== 'dash') {
+        const m1 = document.getElementById('dash-ss-menu');
+        if (m1) m1.classList.remove('open');
+    }
+    if (exceptScope !== 'report') {
+        const m2 = document.getElementById('report-ss-menu');
+        if (m2) m2.classList.remove('open');
+    }
+    if (exceptScope !== 'custom') {
+        const m3 = document.getElementById('custom-ss-panel');
+        if (m3) m3.classList.remove('open');
+    }
+}
+
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('#dash-ss-combobox')) {
+        const m = document.getElementById('dash-ss-menu');
+        if (m) m.classList.remove('open');
+    }
+    if (!e.target.closest('#report-ss-combobox')) {
+        const m = document.getElementById('report-ss-menu');
+        if (m) m.classList.remove('open');
+    }
+    if (!e.target.closest('#custom-ss-multiselect')) {
+        const m = document.getElementById('custom-ss-panel');
+        if (m) m.classList.remove('open');
+    }
+});
+
+function onSuperSeniorAutoSelectInput(val) {
+    filterSingleSsMenu('dash', val);
 }
 
 function onSuperSeniorFilterChange(ssVal) {
@@ -508,35 +631,41 @@ function onSuperSeniorFilterChange(ssVal) {
 }
 
 function selectSuperSenior(ssVal, updateInputText = true) {
-    selectedSuperSeniorKey = ssVal;
+    selectedSuperSeniorKey = ssVal || 'ALL';
     
-    const ssDropdown = document.getElementById('supersenior-dropdown');
     const ssInput = document.getElementById('supersenior-auto-input');
+    const clearBtn = document.getElementById('dash-ss-clear-btn');
     const statusText = document.getElementById('supersenior-status-text');
 
-    ssDropdown.value = ssVal;
-
-    if (updateInputText) {
-        if (ssVal === 'ALL') {
+    if (updateInputText && ssInput) {
+        if (selectedSuperSeniorKey === 'ALL') {
             ssInput.value = '';
         } else {
-            const item = superSeniorList.find(s => s.username === ssVal);
-            if (item) ssInput.value = item.label;
-            else ssInput.value = ssVal;
+            const item = superSeniorList.find(s => s.username === selectedSuperSeniorKey);
+            ssInput.value = item ? item.label : selectedSuperSeniorKey;
         }
+    }
+    if (clearBtn) {
+        clearBtn.style.display = (selectedSuperSeniorKey === 'ALL') ? 'none' : 'flex';
+    }
+    if (updateInputText) {
+        const m = document.getElementById('dash-ss-menu');
+        if (m) m.classList.remove('open');
     }
 
     document.querySelectorAll('#quick-ss-pills .ss-pill').forEach(b => {
-        if (b.dataset.ss === ssVal) b.classList.add('active');
+        if (b.dataset.ss === selectedSuperSeniorKey) b.classList.add('active');
         else b.classList.remove('active');
     });
 
-    if (ssVal === 'ALL') {
-        statusText.innerText = 'បង្ហាញទិន្នន័យ៖ SuperSenior ទាំងអស់';
-    } else {
-        const item = superSeniorList.find(s => s.username === ssVal);
-        const nick = item ? item.nickname : ssVal;
-        statusText.innerText = `បង្ហាញទិន្នន័យ៖ SuperSenior "${ssVal}" (${nick})`;
+    if (statusText) {
+        if (selectedSuperSeniorKey === 'ALL') {
+            statusText.innerText = 'បង្ហាញទិន្នន័យ៖ SuperSenior ទាំងអស់ (ALL)';
+        } else {
+            const item = superSeniorList.find(s => s.username === selectedSuperSeniorKey);
+            const nick = item ? item.nickname : selectedSuperSeniorKey;
+            statusText.innerText = `បង្ហាញទិន្នន័យ៖ SuperSenior "${selectedSuperSeniorKey}" (${nick})`;
+        }
     }
 
     renderDashboardView();
@@ -1659,35 +1788,40 @@ function setReportViewMode(mode) {
     renderReportView();
 }
 
-function onReportSuperSeniorSearchInput(val) {
-    reportSuperSeniorSearchQuery = val.toLowerCase().trim();
-    if (!reportSuperSeniorSearchQuery || reportSuperSeniorSearchQuery.includes('all') || reportSuperSeniorSearchQuery.includes('ទាំងអស់')) {
-        reportSelectedSuperSenior = 'ALL';
-    } else {
-        const matched = superSeniorList.find(item => 
-            item.username.toLowerCase() === reportSuperSeniorSearchQuery ||
-            item.nickname.toLowerCase() === reportSuperSeniorSearchQuery ||
-            item.label.toLowerCase().includes(reportSuperSeniorSearchQuery)
-        );
-        if (matched) {
-            reportSelectedSuperSenior = matched.username;
+function selectReportSuperSenior(ssVal, updateInputText = true) {
+    reportSelectedSuperSenior = ssVal || 'ALL';
+    const input = document.getElementById('report-ss-auto-input');
+    const clearBtn = document.getElementById('report-ss-clear-btn');
+
+    if (updateInputText && input) {
+        if (reportSelectedSuperSenior === 'ALL') {
+            input.value = '';
         } else {
-            reportSelectedSuperSenior = val.trim();
+            const item = superSeniorList.find(s => s.username === reportSelectedSuperSenior);
+            input.value = item ? item.label : reportSelectedSuperSenior;
         }
+    }
+    if (clearBtn) {
+        clearBtn.style.display = (reportSelectedSuperSenior === 'ALL') ? 'none' : 'flex';
+    }
+    if (updateInputText) {
+        const m = document.getElementById('report-ss-menu');
+        if (m) m.classList.remove('open');
     }
     renderReportView();
 }
 
+function onReportSuperSeniorSearchInput(val) {
+    filterSingleSsMenu('report', val);
+}
+
 function onReportSuperSeniorDropdownChange(val) {
-    reportSelectedSuperSenior = val;
-    renderReportView();
+    selectReportSuperSenior(val, true);
 }
 
 function initReportFilters() {
     const datesArr = rawData.dates_available || [];
     const repDateDropdown = document.getElementById('report-date-dropdown');
-    const repSsDatalist = document.getElementById('report-supersenior-datalist');
-    const repSsDropdown = document.getElementById('report-supersenior-dropdown');
 
     if (repDateDropdown) {
         repDateDropdown.innerHTML = '';
@@ -1704,39 +1838,12 @@ function initReportFilters() {
         }
     }
 
-    if (repSsDatalist) {
-        repSsDatalist.innerHTML = '<option value="ALL (SuperSenior ទាំងអស់)"></option>';
-    }
-    if (repSsDropdown) {
-        repSsDropdown.innerHTML = '<option value="ALL">👑 SuperSenior ទាំងអស់ (ALL)</option>';
-    }
-
-    const reportsObj = rawData.reports || {};
-    const ssMap = new Map();
-    Object.values(reportsObj).forEach(rep => {
-        const supData = rep.super_senior || {};
-        (supData.settlements || []).forEach(item => {
-            const u = item.username || item.userCode;
-            if (u && !ssMap.has(u)) {
-                ssMap.set(u, item.nickname || '');
-            }
-        });
-    });
-
-    Array.from(ssMap.keys()).sort().forEach(u => {
-        const nick = ssMap.get(u);
-        if (repSsDatalist) {
-            const optData = document.createElement('option');
-            optData.value = `${u} - ${nick}`;
-            repSsDatalist.appendChild(optData);
-        }
-        if (repSsDropdown) {
-            const opt = document.createElement('option');
-            opt.value = u;
-            opt.innerText = `👑 ${u} (${nick})`;
-            repSsDropdown.appendChild(opt);
-        }
-    });
+    reportSelectedSuperSenior = 'ALL';
+    const repInput = document.getElementById('report-ss-auto-input');
+    const repClear = document.getElementById('report-ss-clear-btn');
+    if (repInput) repInput.value = '';
+    if (repClear) repClear.style.display = 'none';
+    renderSingleSsMenu('report', '');
 }
 
 function renderReportTable(theadId, tbodyId, rows, firstColHeader = 'ប្រភេទឆ្នោត', totalRowLabel = '9. TOTAL') {
@@ -2889,4 +2996,656 @@ function renderSangReportView() {
         <td style="text-align: right; padding: 10px 6px; border: 1px solid #166534; background: #0f172a; color: #38bdf8;">${totals.totUsd.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
     `;
     tfoot.appendChild(trFoot);
+}
+
+
+// =========================================================================
+// CUSTOM DATE RANGE & MULTI-SUPERSENIOR REPORT (ជ្រើសពីថ្ងៃ ដល់ ថ្ងៃ & Multi-SS)
+// =========================================================================
+let customFromDate = '';
+let customToDate = '';
+let customSelectedSuperSeniors = new Set(); // Empty Set = ALL SuperSeniors
+let customReportCurrency = 'KHR';
+
+function initCustomReportFilters() {
+    const datesArr = rawData?.dates_available || [];
+    const chronoDates = datesArr.slice().reverse(); // Earliest -> Latest
+    const fromSel = document.getElementById('custom-from-date');
+    const toSel = document.getElementById('custom-to-date');
+
+    if (fromSel && toSel) {
+        fromSel.innerHTML = '';
+        toSel.innerHTML = '';
+        chronoDates.forEach(dStr => {
+            const o1 = document.createElement('option');
+            o1.value = dStr;
+            o1.innerText = `📅 ${dStr}`;
+            fromSel.appendChild(o1);
+
+            const o2 = document.createElement('option');
+            o2.value = dStr;
+            o2.innerText = `📅 ${dStr}`;
+            toSel.appendChild(o2);
+        });
+
+        if (chronoDates.length > 0) {
+            customFromDate = chronoDates[0];
+            customToDate = chronoDates[chronoDates.length - 1];
+            fromSel.value = customFromDate;
+            toSel.value = customToDate;
+        } else {
+            customFromDate = '';
+            customToDate = '';
+        }
+    }
+
+    customSelectedSuperSeniors = new Set();
+    const searchInput = document.getElementById('custom-ss-search');
+    if (searchInput) searchInput.value = '';
+    updateCustomSsTriggerUI();
+    renderCustomSsOptions('');
+    renderCustomSelectedChips();
+}
+
+function onCustomDateRangeChange(changedSide) {
+    const datesArr = rawData?.dates_available || [];
+    const chronoDates = datesArr.slice().reverse();
+    const fromSel = document.getElementById('custom-from-date');
+    const toSel = document.getElementById('custom-to-date');
+    if (!fromSel || !toSel) return;
+
+    customFromDate = fromSel.value;
+    customToDate = toSel.value;
+
+    const fromIdx = chronoDates.indexOf(customFromDate);
+    const toIdx = chronoDates.indexOf(customToDate);
+    if (fromIdx > toIdx && fromIdx >= 0 && toIdx >= 0) {
+        if (changedSide === 'from') {
+            customToDate = customFromDate;
+            toSel.value = customToDate;
+        } else {
+            customFromDate = customToDate;
+            fromSel.value = customFromDate;
+        }
+    }
+    renderCustomReportView();
+}
+
+function applyCustomDatePreset(preset) {
+    const datesArr = rawData?.dates_available || [];
+    const chronoDates = datesArr.slice().reverse();
+    if (chronoDates.length === 0) return;
+
+    const fromSel = document.getElementById('custom-from-date');
+    const toSel = document.getElementById('custom-to-date');
+    const lastIdx = chronoDates.length - 1;
+
+    if (preset === 'latest') {
+        customFromDate = chronoDates[lastIdx];
+        customToDate = chronoDates[lastIdx];
+    } else if (preset === 'last3') {
+        customFromDate = chronoDates[Math.max(0, lastIdx - 2)];
+        customToDate = chronoDates[lastIdx];
+    } else if (preset === 'last7') {
+        customFromDate = chronoDates[Math.max(0, lastIdx - 6)];
+        customToDate = chronoDates[lastIdx];
+    } else {
+        customFromDate = chronoDates[0];
+        customToDate = chronoDates[lastIdx];
+    }
+
+    if (fromSel) fromSel.value = customFromDate;
+    if (toSel) toSel.value = customToDate;
+    renderCustomReportView();
+}
+
+function setCustomReportCurrency(curr) {
+    customReportCurrency = curr;
+    const btnKhr = document.getElementById('btn-custom-khr');
+    const btnUsd = document.getElementById('btn-custom-usd');
+    if (btnKhr) btnKhr.classList.toggle('active', curr === 'KHR');
+    if (btnUsd) btnUsd.classList.toggle('active', curr === 'USD');
+    renderCustomReportView();
+}
+
+function toggleCustomSsDropdown() {
+    const panel = document.getElementById('custom-ss-panel');
+    if (!panel) return;
+    const willOpen = !panel.classList.contains('open');
+    closeAllSsMenus(willOpen ? 'custom' : null);
+    if (willOpen) {
+        panel.classList.add('open');
+        const searchInput = document.getElementById('custom-ss-search');
+        renderCustomSsOptions(searchInput ? searchInput.value : '');
+        if (searchInput) setTimeout(() => searchInput.focus(), 50);
+    }
+}
+
+function renderCustomSsOptions(query = '') {
+    const container = document.getElementById('custom-ss-options');
+    if (!container) return;
+
+    const q = (query || '').toLowerCase().trim();
+    const isAll = customSelectedSuperSeniors.size === 0;
+    let html = '';
+
+    if (!q || 'all'.includes(q) || 'ទាំងអស់'.includes(q)) {
+        html += `<label class="ss-ms-item ${isAll ? 'selected' : ''}" onclick="selectAllCustomSs()">
+            <input type="checkbox" ${isAll ? 'checked' : ''} onclick="event.stopPropagation(); selectAllCustomSs();">
+            <span class="ss-opt-code">👑 ALL</span>
+            <span class="ss-opt-nick">SuperSenior ទាំងអស់</span>
+        </label>`;
+    }
+
+    const filtered = superSeniorList.filter(item =>
+        !q ||
+        item.username.toLowerCase().includes(q) ||
+        item.nickname.toLowerCase().includes(q) ||
+        item.label.toLowerCase().includes(q)
+    );
+
+    if (filtered.length === 0 && q) {
+        html += `<div class="ss-combo-empty">មិនមាន SuperSenior "${query}" ឡើយ</div>`;
+    } else {
+        filtered.forEach(item => {
+            const checked = customSelectedSuperSeniors.has(item.username);
+            const safeU = item.username.replace(/'/g, "\\'");
+            html += `<label class="ss-ms-item ${checked ? 'selected' : ''}" onclick="toggleCustomSsItem('${safeU}'); event.preventDefault();">
+                <input type="checkbox" ${checked ? 'checked' : ''} tabindex="-1">
+                <span class="ss-opt-code">${item.username}</span>
+                <span class="ss-opt-nick">${item.nickname}</span>
+            </label>`;
+        });
+    }
+
+    container.innerHTML = html;
+}
+
+function toggleCustomSsItem(username) {
+    if (customSelectedSuperSeniors.has(username)) {
+        customSelectedSuperSeniors.delete(username);
+    } else {
+        customSelectedSuperSeniors.add(username);
+    }
+    const searchInput = document.getElementById('custom-ss-search');
+    renderCustomSsOptions(searchInput ? searchInput.value : '');
+    updateCustomSsTriggerUI();
+    renderCustomSelectedChips();
+    renderCustomReportView();
+}
+
+function selectAllCustomSs() {
+    customSelectedSuperSeniors.clear();
+    const searchInput = document.getElementById('custom-ss-search');
+    renderCustomSsOptions(searchInput ? searchInput.value : '');
+    updateCustomSsTriggerUI();
+    renderCustomSelectedChips();
+    renderCustomReportView();
+}
+
+function clearCustomSsSelection() {
+    selectAllCustomSs();
+}
+
+function removeCustomSsChip(username) {
+    customSelectedSuperSeniors.delete(username);
+    const searchInput = document.getElementById('custom-ss-search');
+    renderCustomSsOptions(searchInput ? searchInput.value : '');
+    updateCustomSsTriggerUI();
+    renderCustomSelectedChips();
+    renderCustomReportView();
+}
+
+function updateCustomSsTriggerUI() {
+    const labelEl = document.getElementById('custom-ss-trigger-label');
+    if (!labelEl) return;
+
+    const count = customSelectedSuperSeniors.size;
+    if (count === 0) {
+        labelEl.innerText = '👑 SuperSenior ទាំងអស់ (ALL)';
+    } else if (count === 1) {
+        const u = Array.from(customSelectedSuperSeniors)[0];
+        const found = superSeniorList.find(s => s.username === u);
+        labelEl.innerText = found ? `👑 ${found.username} (${found.nickname})` : `👑 ${u}`;
+    } else {
+        labelEl.innerText = `👑 បានជ្រើស ${count} SuperSenior`;
+    }
+}
+
+function renderCustomSelectedChips() {
+    const chipsEl = document.getElementById('custom-selected-chips');
+    if (!chipsEl) return;
+
+    if (customSelectedSuperSeniors.size === 0) {
+        chipsEl.innerHTML = `<span class="custom-chip-all"><i class="fa-solid fa-crown"></i> កំពុងបង្ហាញ៖ SuperSenior ទាំងអស់ (ALL)</span>`;
+        return;
+    }
+
+    let html = '';
+    Array.from(customSelectedSuperSeniors).sort().forEach(u => {
+        const found = superSeniorList.find(s => s.username === u);
+        const label = found ? `${u} (${found.nickname})` : u;
+        const safeU = u.replace(/'/g, "\\'");
+        html += `<span class="custom-ss-chip">
+            <span>👑 ${label}</span>
+            <button type="button" onclick="removeCustomSsChip('${safeU}')" title="ដកចេញ">&times;</button>
+        </span>`;
+    });
+    html += `<button type="button" class="custom-chip-reset" onclick="selectAllCustomSs()">បង្ហាញទាំងអស់ (ALL)</button>`;
+    chipsEl.innerHTML = html;
+}
+
+function renderCustomReportView() {
+    if (!rawData) return;
+    const reportsObj = rawData.reports || {};
+    const datesArr = rawData.dates_available || Object.keys(reportsObj);
+    const chronoDates = datesArr.slice().reverse();
+    const isKhr = customReportCurrency === 'KHR';
+
+    if (chronoDates.length === 0) {
+        ['custom-lottery-tbody', 'custom-ss-tbody', 'custom-daily-tbody'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.innerHTML = `<tr><td colspan="8" class="text-center" style="padding: 2rem; color: #64748b;">មិនទាន់មានទិន្នន័យឡើយ</td></tr>`;
+        });
+        return;
+    }
+
+    if (!customFromDate || !chronoDates.includes(customFromDate)) customFromDate = chronoDates[0];
+    if (!customToDate || !chronoDates.includes(customToDate)) customToDate = chronoDates[chronoDates.length - 1];
+
+    const fromIdx = chronoDates.indexOf(customFromDate);
+    const toIdx = chronoDates.indexOf(customToDate);
+    const startI = Math.min(fromIdx, toIdx);
+    const endI = Math.max(fromIdx, toIdx);
+    const rangeDates = chronoDates.slice(startI, endI + 1);
+
+    const isAllSS = customSelectedSuperSeniors.size === 0;
+    const selectedArr = Array.from(customSelectedSuperSeniors).sort();
+
+    let scopeLabel = 'SuperSenior ទាំងអស់ (ALL)';
+    if (!isAllSS) {
+        if (selectedArr.length === 1) {
+            const found = superSeniorList.find(s => s.username === selectedArr[0]);
+            scopeLabel = found ? `👑 ${found.username} (${found.nickname})` : `👑 ${selectedArr[0]}`;
+        } else {
+            scopeLabel = `👑 ${selectedArr.length} SuperSenior (${selectedArr.slice(0, 3).join(', ')}${selectedArr.length > 3 ? '...' : ''})`;
+        }
+    }
+
+    const rangeLabel = `${rangeDates[0]} ដល់ ${rangeDates[rangeDates.length - 1]} (${rangeDates.length} ថ្ងៃ)`;
+
+    const p1Badge = document.getElementById('custom-panel1-badge');
+    const p2Badge = document.getElementById('custom-panel2-badge');
+    const p3Badge = document.getElementById('custom-panel3-badge');
+    if (p1Badge) p1Badge.innerText = `${rangeLabel} • ${scopeLabel}`;
+    if (p2Badge) p2Badge.innerText = `${rangeLabel} • ${isAllSS ? 'ទាំងអស់' : `${selectedArr.length} SuperSenior`}`;
+    if (p3Badge) p3Badge.innerText = `${rangeLabel} • ${scopeLabel}`;
+
+    const fmtMoney = (val, signed = false) => {
+        const num = isKhr ? Math.round(val || 0) : (val || 0);
+        const absStr = isKhr
+            ? `${Math.abs(num).toLocaleString()} ៛`
+            : `$${Math.abs(num).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        if (!signed) return num < 0 ? `-${absStr}` : absStr;
+        if (num > 0) return `+${absStr}`;
+        if (num < 0) return `-${absStr}`;
+        return absStr;
+    };
+
+    const fmtColoredSettlement = (val) => {
+        if (val === undefined || val === null || val === 0) return '<span class="dimmed-zero">-</span>';
+        const num = isKhr ? Math.round(val) : val;
+        const formatted = isKhr
+            ? `${Math.abs(num).toLocaleString()} ៛`
+            : `$ ${Math.abs(num).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        if (num < 0) return `<span style="color: #ef4444; font-weight: 800;">-${formatted}</span>`;
+        return `<span style="color: #16a34a; font-weight: 800;">+${formatted}</span>`;
+    };
+
+    // =========================================================
+    // 1. PANEL 1: 8-LOTTERY BREAKDOWN + SANG SETTLEMENT
+    // =========================================================
+    const lotRows = [];
+    let totLotSales = 0;
+    let totLotNet = 0;
+
+    OFFICIAL_LOTTERIES.forEach(lot => {
+        let b1 = 0, b2 = 0, b3 = 0, b4 = 0, sales = 0, net = 0;
+        rangeDates.forEach(dStr => {
+            const rep = reportsObj[dStr] || {};
+            if (isAllSS) {
+                const lObj = (rep.lottery_sales_summary || {})[lot.code] || {};
+                b1 += isKhr ? (lObj.b1k || 0) : (lObj.b1u || 0);
+                b2 += isKhr ? (lObj.b2k || 0) : (lObj.b2u || 0);
+                b3 += isKhr ? (lObj.b3k || 0) : (lObj.b3u || 0);
+                b4 += isKhr ? (lObj.b4k || 0) : (lObj.b4u || 0);
+                sales += isKhr ? (lObj.sales_khr || 0) : (lObj.sales_usd || 0);
+                net += isKhr ? (lObj.net_khr || 0) : (lObj.net_usd || 0);
+            } else {
+                const ssMap = (rep.super_senior_lotteries || {})[lot.code] || {};
+                selectedArr.forEach(ss => {
+                    const lObj = ssMap[ss] || {};
+                    b1 += isKhr ? (lObj.b1k || 0) : (lObj.b1u || 0);
+                    b2 += isKhr ? (lObj.b2k || 0) : (lObj.b2u || 0);
+                    b3 += isKhr ? (lObj.b3k || 0) : (lObj.b3u || 0);
+                    b4 += isKhr ? (lObj.b4k || 0) : (lObj.b4u || 0);
+                    sales += isKhr ? (lObj.sales_khr || 0) : (lObj.sales_usd || 0);
+                    net += isKhr ? (lObj.net_khr || 0) : (lObj.net_usd || 0);
+                });
+            }
+        });
+        totLotSales += sales;
+        totLotNet += net;
+        const pct = sales > 0 ? (net / sales) * 100 : 0;
+        lotRows.push({ label: lot.rowLabel, b1, b2, b3, b4, sales, net, pct });
+    });
+
+    renderReportTable('custom-lottery-thead', 'custom-lottery-tbody', lotRows, 'ប្រភេទឆ្នោត', '9. TOTAL');
+
+    // Compute Total System Net (exact), Sang, Protest across rangeDates
+    let rangeSysSales = 0;
+    let rangeSysNet = 0;
+    let rangeSangWinLose = 0;
+    let rangeProtest = 0;
+
+    // Also build Per-SuperSenior & Per-Day aggregations in the same pass
+    const ssAggMap = new Map();
+    const dailyRows = [];
+
+    rangeDates.forEach(dStr => {
+        const rep = reportsObj[dStr] || {};
+        const ssSett = rep.super_senior?.settlements || [];
+        const sangSett = rep.super_senior_sang?.settlements || [];
+
+        let daySales = 0, dayNet = 0, daySangWinLose = 0, dayProtest = 0;
+
+        if (isAllSS) {
+            const summ = rep.super_senior?.summery || rep.member?.summery || {};
+            daySales = isKhr
+                ? (summ.betAmount1DKhr || 0) + (summ.betAmount2DKhr || 0) + (summ.betAmount3DKhr || 0) + (summ.betAmount4DKhr || 0) + (summ.betAmount5DKhr || 0)
+                : (summ.betAmount1DUsd || 0) + (summ.betAmount2DUsd || 0) + (summ.betAmount3DUsd || 0) + (summ.betAmount4DUsd || 0) + (summ.betAmount5DUsd || 0);
+            dayNet = isKhr ? (summ.winLoseAmountKhr || 0) : (summ.winLoseAmountUsd || 0);
+
+            const sangSumm = rep.super_senior_sang?.summery || {};
+            daySangWinLose = isKhr ? (sangSumm.winLoseAmountKhr || 0) : (sangSumm.winLoseAmountUsd || 0);
+
+            const pObj = rep.member?.summery?.protestAmount || summ.protestAmount || {};
+            dayProtest = isKhr ? (pObj.amountKhr || 0) : (pObj.amountUsd || 0);
+        }
+
+        // Per-SuperSenior breakdown for this day
+        const targetSSItems = isAllSS
+            ? ssSett
+            : ssSett.filter(s => customSelectedSuperSeniors.has(s.username));
+
+        targetSSItems.forEach(item => {
+            const u = item.username;
+            if (!u) return;
+            const sSales = isKhr
+                ? (item.betAmount1DKhr || 0) + (item.betAmount2DKhr || 0) + (item.betAmount3DKhr || 0) + (item.betAmount4DKhr || 0) + (item.betAmount5DKhr || 0)
+                : (item.betAmount1DUsd || 0) + (item.betAmount2DUsd || 0) + (item.betAmount3DUsd || 0) + (item.betAmount4DUsd || 0) + (item.betAmount5DUsd || 0);
+            const sNet = isKhr ? (item.winLoseAmountKhr || 0) : (item.winLoseAmountUsd || 0);
+            const sProt = isKhr ? (item.protestAmount?.amountKhr || 0) : (item.protestAmount?.amountUsd || 0);
+
+            if (!ssAggMap.has(u)) {
+                ssAggMap.set(u, { username: u, nickname: item.nickname || u, sales: 0, net: 0, sangWinLose: 0, protest: 0 });
+            }
+            const rec = ssAggMap.get(u);
+            rec.sales += sSales;
+            rec.net += sNet;
+            rec.protest += sProt;
+
+            if (!isAllSS) {
+                daySales += sSales;
+                dayNet += sNet;
+                dayProtest += sProt;
+            }
+        });
+
+        const targetSangItems = isAllSS
+            ? sangSett
+            : sangSett.filter(s => customSelectedSuperSeniors.has(s.username));
+
+        targetSangItems.forEach(item => {
+            const u = item.username;
+            if (!u) return;
+            const sg = isKhr ? (item.winLoseAmountKhr || 0) : (item.winLoseAmountUsd || 0);
+            if (!ssAggMap.has(u)) {
+                ssAggMap.set(u, { username: u, nickname: item.nickname || u, sales: 0, net: 0, sangWinLose: 0, protest: 0 });
+            }
+            ssAggMap.get(u).sangWinLose += sg;
+            if (!isAllSS) {
+                daySangWinLose += sg;
+            }
+        });
+
+        rangeSysSales += daySales;
+        rangeSysNet += dayNet;
+        rangeSangWinLose += daySangWinLose;
+        rangeProtest += dayProtest;
+
+        const daySangDeducted = -1 * daySangWinLose;
+        dailyRows.push({
+            dateStr: dStr,
+            sales: daySales,
+            net: dayNet,
+            sangDeducted: daySangDeducted,
+            protest: dayProtest,
+            finalNet: dayNet + dayProtest + daySangDeducted
+        });
+    });
+
+    // Ensure every explicitly selected SuperSenior appears even if 0 activity in chosen range
+    if (!isAllSS) {
+        selectedArr.forEach(u => {
+            if (!ssAggMap.has(u)) {
+                const found = superSeniorList.find(s => s.username === u);
+                ssAggMap.set(u, { username: u, nickname: found ? found.nickname : u, sales: 0, net: 0, sangWinLose: 0, protest: 0 });
+            }
+        });
+    }
+
+    const rangeSangDeducted = -1 * rangeSangWinLose;
+    const rangeFinalNet = rangeSysNet + rangeProtest + rangeSangDeducted;
+    const rangeMargin = rangeSysSales > 0 ? (rangeSysNet / rangeSysSales) * 100 : 0;
+
+    // Update KPI Cards
+    const elSales = document.getElementById('custom-kpi-sales');
+    const elNet = document.getElementById('custom-kpi-net');
+    const elSang = document.getElementById('custom-kpi-sang');
+    const elFinal = document.getElementById('custom-kpi-final');
+    const elDaysBadge = document.getElementById('custom-kpi-days-badge');
+    const elMarginBadge = document.getElementById('custom-kpi-margin-badge');
+    const elSsCount = document.getElementById('custom-kpi-ss-count');
+    const elProtest = document.getElementById('custom-kpi-protest');
+
+    if (elSales) elSales.innerText = fmtMoney(rangeSysSales, false);
+    if (elNet) {
+        elNet.innerText = fmtMoney(rangeSysNet, true);
+        elNet.style.color = rangeSysNet < 0 ? '#dc2626' : (rangeSysNet > 0 ? '#16a34a' : '#0f172a');
+    }
+    if (elSang) {
+        elSang.innerText = fmtMoney(rangeSangDeducted, true);
+        elSang.style.color = rangeSangDeducted < 0 ? '#dc2626' : (rangeSangDeducted > 0 ? '#16a34a' : '#64748b');
+    }
+    if (elFinal) {
+        elFinal.innerText = fmtMoney(rangeFinalNet, true);
+        elFinal.style.color = rangeFinalNet < 0 ? '#dc2626' : (rangeFinalNet > 0 ? '#16a34a' : '#0f172a');
+    }
+    if (elDaysBadge) elDaysBadge.innerHTML = `<i class="fa-solid fa-calendar-days"></i> ${rangeDates.length} ថ្ងៃ (${rangeDates[0].slice(0,5)} → ${rangeDates[rangeDates.length-1].slice(0,5)})`;
+    if (elMarginBadge) {
+        elMarginBadge.className = `sub-badge-chip ${rangeMargin >= 0 ? 'pos' : 'neg'}`;
+        elMarginBadge.innerHTML = `<i class="fa-solid fa-percent"></i> ${rangeMargin >= 0 ? '+' : ''}${rangeMargin.toFixed(2)}%`;
+    }
+    if (elSsCount) elSsCount.innerText = scopeLabel;
+    if (elProtest) elProtest.innerText = `តវ៉ា: ${fmtMoney(rangeProtest, true)}`;
+
+    // Render Sang & Settlement Box under Panel 1
+    const sangSummaryBox = document.getElementById('custom-sang-summary');
+    if (sangSummaryBox) {
+        sangSummaryBox.innerHTML = `
+            <div class="sang-summary-panel-wrapper">
+                <div class="sang-badge-box">
+                    <div style="font-size: 0.88rem; font-weight: 700; color: #475569; display: flex; align-items: center; gap: 6px;">
+                        <i class="fa-solid fa-arrows-split-up-and-left text-green"></i>
+                        <span>ទិន្នន័យលេខសាង (${rangeDates.length} ថ្ងៃ)</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 12px; background: #fff; padding: 8px 16px; border-radius: 8px; border: 1px solid #cbd5e1; box-shadow: 0 1px 2px rgba(0,0,0,0.04);">
+                        <span style="font-weight: 700; color: #334155; font-size: 0.92rem;">សាងលេខ (× -1) ៖</span>
+                        <span style="font-size: 1.1rem; font-weight: 800; font-family: 'Outfit', sans-serif;">${fmtColoredSettlement(rangeSangDeducted)}</span>
+                    </div>
+                </div>
+                <div class="sang-settlement-calc-box">
+                    <table style="width: 100%; border-collapse: collapse; font-family: 'Kantumruy Pro', sans-serif; font-size: 0.9rem;">
+                        <tbody>
+                            <tr style="border-bottom: 1px solid #f1f5f9;">
+                                <td style="padding: 7px 14px; font-weight: 600; color: #475569;">ស៊ី/ខាត ឆ្នោតសរុប (System)</td>
+                                <td style="padding: 7px 14px; text-align: right; font-family: 'Outfit', sans-serif;">${fmtColoredSettlement(rangeSysNet)}</td>
+                                <td style="padding: 7px 10px; text-align: center; color: #94a3b8; font-size: 0.8rem; width: 70px;">System</td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid #f1f5f9;">
+                                <td style="padding: 7px 14px; font-weight: 600; color: #475569;">តវ៉ាសរុប -&gt;</td>
+                                <td style="padding: 7px 14px; text-align: right; font-family: 'Outfit', sans-serif;">${fmtColoredSettlement(rangeProtest)}</td>
+                                <td style="padding: 7px 10px; text-align: center;"></td>
+                            </tr>
+                            <tr style="border-bottom: 2px solid #cbd5e1; background: #fef2f2;">
+                                <td style="padding: 7px 14px; font-weight: 700; color: #991b1b;">ទូទាត់(សាងលេខ) -&gt;</td>
+                                <td style="padding: 7px 14px; text-align: right; font-family: 'Outfit', sans-serif;">${fmtColoredSettlement(rangeSangDeducted)}</td>
+                                <td style="padding: 7px 10px; text-align: center; color: #64748b; font-weight: 700; font-size: 0.8rem;">Company</td>
+                            </tr>
+                            <tr style="background: #f0fdf4;">
+                                <td style="padding: 9px 14px; font-weight: 800; color: #166534;">ប្រាក់ទូទាត់ចុងក្រោយសរុប</td>
+                                <td style="padding: 9px 14px; text-align: right; font-family: 'Outfit', sans-serif; font-size: 1.05rem;">${fmtColoredSettlement(rangeFinalNet)}</td>
+                                <td style="padding: 9px 10px; text-align: center; color: #16a34a; font-weight: 800; font-size: 0.8rem;">Final</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    }
+
+    // =========================================================
+    // 2. PANEL 2: PER-SUPERSENIOR BREAKDOWN TABLE
+    // =========================================================
+    const ssTbody = document.getElementById('custom-ss-tbody');
+    if (ssTbody) {
+        let ssList = Array.from(ssAggMap.values());
+        if (isAllSS) {
+            ssList = ssList.filter(r => r.sales !== 0 || r.net !== 0 || r.sangWinLose !== 0);
+        }
+        ssList.sort((a, b) => b.sales - a.sales);
+
+        if (ssList.length === 0) {
+            ssTbody.innerHTML = `<tr><td colspan="8" class="text-center" style="padding: 1.5rem; color: #64748b;">មិនមានទិន្នន័យ SuperSenior ក្នុងចន្លោះថ្ងៃនេះឡើយ</td></tr>`;
+        } else {
+            let html = '';
+            let sumSales = 0, sumNet = 0, sumSangDed = 0, sumFinal = 0;
+
+            ssList.forEach((r, idx) => {
+                const sangDed = -1 * r.sangWinLose;
+                const finalN = r.net + r.protest + sangDed;
+                const pct = r.sales > 0 ? (r.net / r.sales) * 100 : 0;
+
+                sumSales += r.sales;
+                sumNet += r.net;
+                sumSangDed += sangDed;
+                sumFinal += finalN;
+
+                const netCls = r.net < 0 ? 'text-red-bold' : (r.net > 0 ? 'text-green font-semibold' : '');
+                const sangCls = sangDed < 0 ? 'text-red-bold' : (sangDed > 0 ? 'text-green font-semibold' : '');
+                const finalCls = finalN < 0 ? 'text-red-bold' : (finalN > 0 ? 'text-green font-bold' : '');
+                const pctBadge = r.sales > 0
+                    ? `<span class="pct-badge ${pct >= 0 ? 'pct-pos' : 'pct-neg'}">${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%</span>`
+                    : `<span class="pct-badge pct-zero">0.00%</span>`;
+
+                html += `<tr>
+                    <td class="text-center font-semibold">${idx + 1}</td>
+                    <td class="text-left font-bold text-blue">👑 ${r.username}</td>
+                    <td class="text-left">${r.nickname}</td>
+                    <td class="text-right font-semibold">${formatNum(r.sales)}</td>
+                    <td class="text-right ${netCls}">${formatNum(r.net)}</td>
+                    <td class="text-center">${pctBadge}</td>
+                    <td class="text-right ${sangCls}">${formatNum(sangDed)}</td>
+                    <td class="text-right ${finalCls}">${formatNum(finalN)}</td>
+                </tr>`;
+            });
+
+            const totPct = sumSales > 0 ? (sumNet / sumSales) * 100 : 0;
+            const totPctBadge = sumSales > 0
+                ? `<span class="pct-badge ${totPct >= 0 ? 'pct-pos' : 'pct-neg'}">${totPct >= 0 ? '+' : ''}${totPct.toFixed(2)}%</span>`
+                : `<span class="pct-badge pct-zero">0.00%</span>`;
+
+            html += `<tr class="report-total-row">
+                <td colspan="3" class="text-left font-bold text-green">សរុប TOTAL (${ssList.length} SuperSenior)</td>
+                <td class="text-right font-bold text-blue">${formatNum(sumSales)}</td>
+                <td class="text-right ${sumNet < 0 ? 'text-red-bold' : 'text-green font-bold'}">${formatNum(sumNet)}</td>
+                <td class="text-center">${totPctBadge}</td>
+                <td class="text-right ${sumSangDed < 0 ? 'text-red-bold' : 'text-green font-bold'}">${formatNum(sumSangDed)}</td>
+                <td class="text-right ${sumFinal < 0 ? 'text-red-bold' : 'text-green font-bold'}">${formatNum(sumFinal)}</td>
+            </tr>`;
+            ssTbody.innerHTML = html;
+        }
+    }
+
+    // =========================================================
+    // 3. PANEL 3: DAILY BREAKDOWN WITHIN SELECTED RANGE
+    // =========================================================
+    const dailyTbody = document.getElementById('custom-daily-tbody');
+    if (dailyTbody) {
+        let html = '';
+        let sumSales = 0, sumNet = 0, sumSangDed = 0, sumFinal = 0;
+
+        dailyRows.forEach((d, idx) => {
+            sumSales += d.sales;
+            sumNet += d.net;
+            sumSangDed += d.sangDeducted;
+            sumFinal += d.finalNet;
+
+            const pct = d.sales > 0 ? (d.net / d.sales) * 100 : 0;
+            let trendHtml = '';
+            if (idx > 0) {
+                const diff = d.net - dailyRows[idx - 1].net;
+                if (diff > 0) {
+                    trendHtml = ` <span style="font-size: 0.78rem; color: #16a34a; font-weight: 700;">(▲ +${Math.round(diff).toLocaleString()})</span>`;
+                } else if (diff < 0) {
+                    trendHtml = ` <span style="font-size: 0.78rem; color: #dc2626; font-weight: 700;">(▼ ${Math.round(diff).toLocaleString()})</span>`;
+                } else {
+                    trendHtml = ` <span style="font-size: 0.78rem; color: #64748b;">(=)</span>`;
+                }
+            }
+
+            const netCls = d.net < 0 ? 'text-red-bold' : (d.net > 0 ? 'text-green font-semibold' : '');
+            const sangCls = d.sangDeducted < 0 ? 'text-red-bold' : (d.sangDeducted > 0 ? 'text-green font-semibold' : '');
+            const finalCls = d.finalNet < 0 ? 'text-red-bold' : (d.finalNet > 0 ? 'text-green font-bold' : '');
+            const pctBadge = d.sales > 0
+                ? `<span class="pct-badge ${pct >= 0 ? 'pct-pos' : 'pct-neg'}">${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%</span>`
+                : `<span class="pct-badge pct-zero">0.00%</span>`;
+
+            html += `<tr>
+                <td class="text-center font-bold text-blue">📅 ${d.dateStr}</td>
+                <td class="text-right font-semibold">${formatNum(d.sales)}</td>
+                <td class="text-right ${netCls}">${formatNum(d.net)}${trendHtml}</td>
+                <td class="text-center">${pctBadge}</td>
+                <td class="text-right ${sangCls}">${formatNum(d.sangDeducted)}</td>
+                <td class="text-right ${finalCls}">${formatNum(d.finalNet)}</td>
+            </tr>`;
+        });
+
+        const totPct = sumSales > 0 ? (sumNet / sumSales) * 100 : 0;
+        const totPctBadge = sumSales > 0
+            ? `<span class="pct-badge ${totPct >= 0 ? 'pct-pos' : 'pct-neg'}">${totPct >= 0 ? '+' : ''}${totPct.toFixed(2)}%</span>`
+            : `<span class="pct-badge pct-zero">0.00%</span>`;
+
+        html += `<tr class="report-total-row">
+            <td class="text-center font-bold text-green">សរុប TOTAL (${dailyRows.length} ថ្ងៃ)</td>
+            <td class="text-right font-bold text-blue">${formatNum(sumSales)}</td>
+            <td class="text-right ${sumNet < 0 ? 'text-red-bold' : 'text-green font-bold'}">${formatNum(sumNet)}</td>
+            <td class="text-center">${totPctBadge}</td>
+            <td class="text-right ${sumSangDed < 0 ? 'text-red-bold' : 'text-green font-bold'}">${formatNum(sumSangDed)}</td>
+            <td class="text-right ${sumFinal < 0 ? 'text-red-bold' : 'text-green font-bold'}">${formatNum(sumFinal)}</td>
+        </tr>`;
+
+        dailyTbody.innerHTML = html;
+    }
 }

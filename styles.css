@@ -2458,3 +2458,418 @@ body {
 
 
 
+
+
+/* ========================================================= */
+/* UNIFIED SINGLE SEARCHABLE COMBOBOX (DASHBOARD & REPORT)   */
+/* ========================================================= */
+.ss-controls-row.ss-single-row {
+    grid-template-columns: 1fr;
+    max-width: 560px;
+}
+
+.ss-combobox-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.ss-combobox-wrapper.ss-combobox-compact {
+    min-width: 280px;
+    max-width: 360px;
+}
+
+.ss-combo-input {
+    padding-right: 68px !important;
+}
+
+.ss-combo-clear,
+.ss-combo-toggle {
+    position: absolute;
+    background: transparent;
+    border: none;
+    color: #64748b;
+    cursor: pointer;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+}
+
+.ss-combo-clear {
+    right: 34px;
+    font-size: 0.85rem;
+}
+
+.ss-combo-toggle {
+    right: 6px;
+    font-size: 0.8rem;
+}
+
+.ss-combo-clear:hover {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.ss-combo-toggle:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+.ss-combo-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    max-height: 290px;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+    z-index: 1200;
+    padding: 5px;
+}
+
+.ss-combo-menu.open {
+    display: block;
+}
+
+.ss-combo-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    transition: background 0.15s ease;
+}
+
+.ss-combo-option:hover {
+    background: #f0fdf4;
+}
+
+.ss-combo-option.active {
+    background: #dcfce7;
+    color: #166534;
+    font-weight: 700;
+}
+
+.ss-opt-code {
+    font-weight: 700;
+    color: #0f172a;
+    white-space: nowrap;
+}
+
+.ss-opt-nick {
+    color: #64748b;
+    font-size: 0.83rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ss-combo-empty {
+    padding: 14px;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 0.85rem;
+}
+
+/* ========================================================= */
+/* CUSTOM DATE RANGE & MULTI-SELECT SUPERSENIOR REPORT       */
+/* ========================================================= */
+.custom-filter-card {
+    overflow: visible !important;
+    position: relative;
+    z-index: 50;
+}
+
+.custom-filter-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 12px;
+}
+
+.custom-filter-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    flex: 1;
+}
+
+.custom-filter-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.custom-filter-item label {
+    font-weight: 700;
+    color: #0f172a;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.ss-multiselect-wrapper {
+    position: relative;
+    min-width: 265px;
+}
+
+.ss-multiselect-trigger {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 14px;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    font-family: 'Kantumruy Pro', 'Outfit', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.ss-multiselect-trigger:hover {
+    border-color: #2e7d32;
+    background: #ffffff;
+}
+
+.ss-multiselect-panel {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    width: 320px;
+    max-width: 90vw;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    box-shadow: 0 16px 36px rgba(15, 23, 42, 0.16);
+    z-index: 1500;
+    overflow: hidden;
+}
+
+.ss-multiselect-panel.open {
+    display: block;
+}
+
+.ss-ms-search-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    background: #f8fafc;
+}
+
+.ss-ms-search-bar i {
+    color: #94a3b8;
+    font-size: 0.85rem;
+}
+
+.ss-ms-search-bar input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-family: 'Kantumruy Pro', 'Outfit', sans-serif;
+    font-size: 0.88rem;
+    color: #0f172a;
+}
+
+.ss-ms-actions {
+    display: flex;
+    gap: 8px;
+    padding: 8px 10px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.ss-ms-btn {
+    flex: 1;
+    padding: 6px 8px;
+    border-radius: 7px;
+    border: 1px solid #cbd5e1;
+    font-family: 'Kantumruy Pro', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.ss-ms-btn-all {
+    background: #dcfce7;
+    border-color: #86efac;
+    color: #166534;
+}
+
+.ss-ms-btn-all:hover {
+    background: #bbf7d0;
+}
+
+.ss-ms-btn-clear {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.ss-ms-btn-clear:hover {
+    background: #e2e8f0;
+}
+
+.ss-ms-options {
+    max-height: 250px;
+    overflow-y: auto;
+    padding: 6px;
+}
+
+.ss-ms-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 0.86rem;
+    user-select: none;
+    transition: background 0.15s ease;
+}
+
+.ss-ms-item:hover {
+    background: #f0fdf4;
+}
+
+.ss-ms-item.selected {
+    background: #dcfce7;
+}
+
+.ss-ms-item input[type="checkbox"] {
+    accent-color: #16a34a;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.ss-ms-item .ss-opt-nick {
+    margin-left: auto;
+}
+
+.custom-filter-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.custom-preset-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.custom-selected-chips {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.custom-chip-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #f0fdf4;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.custom-ss-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.custom-ss-chip button {
+    background: transparent;
+    border: none;
+    color: #1d4ed8;
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 2px;
+    font-weight: 800;
+}
+
+.custom-ss-chip button:hover {
+    color: #dc2626;
+}
+
+.custom-chip-reset {
+    background: transparent;
+    border: 1px dashed #94a3b8;
+    color: #475569;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Kantumruy Pro', sans-serif;
+}
+
+.custom-chip-reset:hover {
+    border-color: #16a34a;
+    color: #166534;
+    background: #f0fdf4;
+}
+
+@media (max-width: 768px) {
+    .ss-combobox-wrapper.ss-combobox-compact,
+    .ss-multiselect-wrapper {
+        min-width: 100%;
+        width: 100%;
+    }
+    .custom-filter-item {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+    .custom-filter-item select {
+        flex: 1;
+    }
+    .ss-multiselect-panel {
+        width: 100%;
+    }
+}
+
+.supersenior-filter-card,
+#report-section > .glass-card:first-child {
+    position: relative;
+    z-index: 40;
+}
