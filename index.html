@@ -513,7 +513,7 @@
                                         <span id="custom-ss-trigger-label">👑 SuperSenior ទាំងអស់ (ALL)</span>
                                         <i class="fa-solid fa-chevron-down"></i>
                                     </button>
-                                    <div class="ss-multiselect-panel" id="custom-ss-panel">
+                                    <div class="ss-multiselect-panel" id="custom-ss-panel" onclick="event.stopPropagation()">
                                         <div class="ss-ms-search-bar">
                                             <i class="fa-solid fa-magnifying-glass"></i>
                                             <input type="text" id="custom-ss-search" placeholder="ស្វែងរកកូដ ឬឈ្មោះ SuperSenior..." oninput="onCustomSsSearchInput(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault(); applyCustomReportSearch();}">
@@ -1098,6 +1098,6 @@
         </a>
     </nav>
 
-    <script src="app.js?v=27"></script>
+    <script src="app.js?v=28"></script>
 </body>
 </html>

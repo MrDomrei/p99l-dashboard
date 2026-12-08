@@ -3147,12 +3147,13 @@ function renderCustomSsOptions(query = '') {
     const container = document.getElementById('custom-ss-options');
     if (!container) return;
 
+    const prevScroll = container.scrollTop;
     const q = (query || '').toLowerCase().trim();
     const isAll = customPendingSuperSeniors.size === 0;
     let html = '';
 
     if (!q || 'all'.includes(q) || 'ទាំងអស់'.includes(q)) {
-        html += `<label class="ss-ms-item ${isAll ? 'selected' : ''}" onclick="selectAllCustomSs(); event.preventDefault();">
+        html += `<label class="ss-ms-item ${isAll ? 'selected' : ''}" data-ss="ALL" onclick="event.preventDefault(); event.stopPropagation(); selectAllCustomSs();">
             <input type="checkbox" ${isAll ? 'checked' : ''} tabindex="-1">
             <span class="ss-opt-code">👑 ALL</span>
             <span class="ss-opt-nick">SuperSenior ទាំងអស់</span>
@@ -3172,7 +3173,7 @@ function renderCustomSsOptions(query = '') {
         filtered.forEach(item => {
             const checked = customPendingSuperSeniors.has(item.username);
             const safeU = item.username.replace(/'/g, "\\'");
-            html += `<label class="ss-ms-item ${checked ? 'selected' : ''}" onclick="toggleCustomSsItem('${safeU}'); event.preventDefault();">
+            html += `<label class="ss-ms-item ${checked ? 'selected' : ''}" data-ss="${item.username}" onclick="event.preventDefault(); event.stopPropagation(); toggleCustomSsItem('${safeU}');">
                 <input type="checkbox" ${checked ? 'checked' : ''} tabindex="-1">
                 <span class="ss-opt-code">${item.username}</span>
                 <span class="ss-opt-nick">${item.nickname}</span>
@@ -3181,6 +3182,20 @@ function renderCustomSsOptions(query = '') {
     }
 
     container.innerHTML = html;
+    container.scrollTop = prevScroll;
+}
+
+function syncCustomSsCheckboxesInPlace() {
+    const container = document.getElementById('custom-ss-options');
+    if (!container) return;
+    const isAll = customPendingSuperSeniors.size === 0;
+    container.querySelectorAll('.ss-ms-item').forEach(el => {
+        const ss = el.dataset.ss;
+        const checked = ss === 'ALL' ? isAll : customPendingSuperSeniors.has(ss);
+        el.classList.toggle('selected', checked);
+        const cb = el.querySelector('input[type="checkbox"]');
+        if (cb) cb.checked = checked;
+    });
 }
 
 function toggleCustomSsItem(username) {
@@ -3189,8 +3204,7 @@ function toggleCustomSsItem(username) {
     } else {
         customPendingSuperSeniors.add(username);
     }
-    const searchInput = document.getElementById('custom-ss-search');
-    renderCustomSsOptions(searchInput ? searchInput.value : '');
+    syncCustomSsCheckboxesInPlace();
     updateCustomSsTriggerUI();
     renderCustomSelectedChips();
     updateCustomSearchButtonState();
@@ -3198,8 +3212,7 @@ function toggleCustomSsItem(username) {
 
 function selectAllCustomSs() {
     customPendingSuperSeniors.clear();
-    const searchInput = document.getElementById('custom-ss-search');
-    renderCustomSsOptions(searchInput ? searchInput.value : '');
+    syncCustomSsCheckboxesInPlace();
     updateCustomSsTriggerUI();
     renderCustomSelectedChips();
     updateCustomSearchButtonState();
