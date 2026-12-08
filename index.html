@@ -165,7 +165,7 @@
             <header class="top-header">
                 <div class="header-title">
                     <h1 id="header-main-title">P99L Dashboard - សរុបស៊ីខាតប្រចាំថ្ងៃ (December 2026)</h1>
-                    <p id="header-sub-title">គំនូសតាង (Chart by Date) និង តារាងសរុបស៊ីខាតប្រចាំថ្ងៃ</p>
+                    <p id="header-sub-title">តារាងសរុបស៊ីខាតប្រចាំថ្ងៃ</p>
                 </div>
                 <div class="header-actions">
                     <div class="month-selector-wrapper">
@@ -299,38 +299,6 @@
                         <div class="card-footer" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
                             <span class="subtext" id="dash-sang-total-usd">USD: $0.00</span>
                             <span class="sub-badge-chip neg" id="dash-sang-impact-badge"><i class="fa-solid fa-bolt"></i> គុណនឹង (-1)</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 2-Column Analytics Charts Row (65% Daily Bar/Line vs 35% 8-Lottery Donut) -->
-                <div class="dash-charts-grid">
-                    <!-- Column 1: Daily Comparison Dual-Bar Chart -->
-                    <div class="glass-card" style="margin-top: 0;">
-                        <div class="chart-header-bar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-                            <h3><i class="fa-solid fa-chart-column text-blue"></i> គំនូសតាងប្រៀបធៀប លុយលក់ & ស៊ីខាត ប្រចាំថ្ងៃ</h3>
-                            <div style="display: flex; align-items: center; gap: 12px; font-size: 0.82rem; font-weight: 700;">
-                                <span style="display: inline-flex; align-items: center; gap: 6px;"><span style="width: 10px; height: 10px; background: #6366f1; border-radius: 2px;"></span> លុយលក់</span>
-                                <span style="display: inline-flex; align-items: center; gap: 6px;"><span style="width: 10px; height: 10px; background: #16a34a; border-radius: 2px;"></span> ស៊ីខាត ចំណេញ</span>
-                                <span style="display: inline-flex; align-items: center; gap: 6px;"><span style="width: 10px; height: 10px; background: #dc2626; border-radius: 2px;"></span> ស៊ីខាត ខាត</span>
-                            </div>
-                        </div>
-                        <div class="chart-body-container" style="height: 350px;">
-                            <canvas id="combinedDailyChart"></canvas>
-                        </div>
-                    </div>
-
-                    <!-- Column 2: 8-Lottery Market Share Donut Chart -->
-                    <div class="glass-card" style="margin-top: 0; display: flex; flex-direction: column; justify-content: space-between;">
-                        <div class="chart-header-bar">
-                            <h3><i class="fa-solid fa-chart-pie text-green"></i> ចំណែកទីផ្សារឆ្នោតទាំង ៨ (Market Share)</h3>
-                        </div>
-                        <div style="position: relative; height: 210px; display: flex; align-items: center; justify-content: center;">
-                            <canvas id="lotteryDonutChart"></canvas>
-                        </div>
-                        <!-- Donut Custom Legend -->
-                        <div class="donut-legend-list" id="donut-custom-legend">
-                            <!-- Populated dynamically via app.js -->
                         </div>
                     </div>
                 </div>
@@ -915,6 +883,6 @@
         </a>
     </nav>
 
-    <script src="app.js?v=24"></script>
+    <script src="app.js?v=25"></script>
 </body>
 </html>

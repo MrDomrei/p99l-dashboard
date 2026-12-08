@@ -200,7 +200,7 @@ function showSection(sec, event) {
         document.getElementById('dash-section').style.display = 'block';
         document.getElementById('nav-dash').classList.add('active');
         document.getElementById('header-main-title').innerText = `P99L Dashboard - សរុបស៊ីខាតប្រចាំថ្ងៃ (${mInfo.mUpper} ${mInfo.yStr})`;
-        document.getElementById('header-sub-title').innerText = `គំនូសតាង (Chart by Date) និង តារាងសរុបស៊ីខាតប្រចាំថ្ងៃ (${dateRangeStr})`;
+        document.getElementById('header-sub-title').innerText = `តារាងសរុបស៊ីខាតប្រចាំថ្ងៃ (${dateRangeStr})`;
         renderDashboardView();
     } else if (sec === 'report') {
         document.getElementById('report-section').style.display = 'block';
