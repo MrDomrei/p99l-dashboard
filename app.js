@@ -247,11 +247,23 @@ function showSection(sec, event) {
 }
 
 const MONTH_REGISTRY = {
+    '01-2027': {
+        key: '01-2027',
+        label: '📅 ខែមករា 2027 (January 2027)',
+        shortLabel: '📅 មករា 01/27',
+        file: 'total_summary_report.json',
+        mKh: 'មករា',
+        mEn: 'january',
+        mUpper: 'JANUARY',
+        yStr: '2027',
+        masterExcel: 'p99l_master_database_january_2027.xlsx',
+        monthlyMatrixExcel: 'monthly_net_summary_january_2027.xlsx'
+    },
     '12-2026': {
         key: '12-2026',
         label: '📅 ខែធ្នូ 2026 (December 2026)',
         shortLabel: '📅 ធ្នូ 12/26',
-        file: 'total_summary_report.json',
+        file: 'total_summary_report_december_2026.json',
         mKh: 'ធ្នូ',
         mEn: 'december',
         mUpper: 'DECEMBER',
@@ -297,7 +309,7 @@ const MONTH_REGISTRY = {
     }
 };
 
-let activeMonthKey = '12-2026';
+let activeMonthKey = '01-2027';
 
 async function switchMonth(monthKey) {
     if (!MONTH_REGISTRY[monthKey]) return;
@@ -368,7 +380,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
         checkAuthStatus();
 
-        // Check URL parameters for month (e.g. ?month=12-2026, ?month=11-2026, ?month=10-2026, ?month=09-2026)
+        // Check URL parameters for month (e.g. ?month=01-2027, ?month=12-2026, ?month=11-2026, ?month=10-2026, ?month=09-2026)
         const urlParams = new URLSearchParams(window.location.search);
         const paramMonth = urlParams.get('month') || '';
         if (paramMonth.includes('09') || paramMonth.toLowerCase().includes('sep')) {
@@ -379,8 +391,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             activeMonthKey = '11-2026';
         } else if (paramMonth.includes('12') || paramMonth.toLowerCase().includes('dec')) {
             activeMonthKey = '12-2026';
+        } else if (paramMonth.includes('01-2027') || paramMonth.toLowerCase().includes('jan')) {
+            activeMonthKey = '01-2027';
         } else {
-            activeMonthKey = '12-2026';
+            activeMonthKey = '01-2027';
         }
 
         const fileToFetch = MONTH_REGISTRY[activeMonthKey]?.file || 'total_summary_report.json';
@@ -1709,8 +1723,8 @@ function nextPage() {
 
 function getActiveMonthInfo() {
     const datesArr = rawData?.dates_available || [];
-    let mNum = '12';
-    let yStr = '2026';
+    let mNum = '01';
+    let yStr = '2027';
     if (datesArr.length > 0) {
         const parts = datesArr[0].split('/');
         if (parts.length === 3) {

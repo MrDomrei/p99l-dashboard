@@ -816,7 +816,7 @@ def update_daily_report(raw_date=None, auto_push=True, auto_sync=True):
     if auto_push:
         try:
             import subprocess
-            subprocess.run(["git", "add", "index.html", "styles.css", "app.js", "total_summary_report.json", "total_summary_report_november_2026.json", "total_summary_report_october_2026.json", "total_summary_report_september_2026.json"], check=False)
+            subprocess.run(["git", "add", "index.html", "styles.css", "app.js", "total_summary_report.json", "total_summary_report_december_2026.json", "total_summary_report_november_2026.json", "total_summary_report_october_2026.json", "total_summary_report_september_2026.json"], check=False)
             subprocess.run(["git", "commit", "-m", f"Auto-update reports for date {target_date_display}"], check=False)
             subprocess.run(["git", "push", "origin", "main"], check=False)
             print("🚀 Auto-pushed latest data to GitHub Pages (Live 24/7 Web Portal) successfully!")
